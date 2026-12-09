@@ -146,7 +146,49 @@ namespace acryptohashnet.UnitTests
                     Haval256Pass3 = "f92f518fe5b1e7e7d76e295dc3d0a9301da56e29374597eb6ff5a1f8c4fb9f93",
                     Haval256Pass4 = "68ffd0fbc2e2973b4baae73a418029fec08c050b4cf9352c29411510f730cd08",
                     Haval256Pass5 = "24658c4ad929b90693014330089dbeedbf1c28141379b8efb83a8f74f9e91c1f",
-                }
+                },
+
+                // last block (128 bytes) has exactly 11 bytes unused (no need extra block for padding 11 bytes)
+                new HashTestCase
+                {
+                    Input = new string('A', 117),
+                    Haval128Pass3 = "23afeb1b2630720d02f4e6a29514464a",
+                    Haval128Pass4 = "d6280899714aaa035be258e4d2b1a08f",
+                    Haval128Pass5 = "5ff792ab6463b246df714f29a4a5b002",
+                    Haval160Pass3 = "3dd39ed7080b2d99a7314f3b7be64d099a1758e7",
+                    Haval160Pass4 = "751c757bd8492ea44a515376ace3fe30fa66de5a",
+                    Haval160Pass5 = "25e373735235a880e2b7d35dbe0f02044fafe6e1",
+                    Haval192Pass3 = "6637c3dd15508c4b84081f74537e35979356babf63ccb0bc",
+                    Haval192Pass4 = "72651c3a05b555e0a552ddeb05765e5f4cd177f29b95dff0",
+                    Haval192Pass5 = "45fb0a74c3ebac36e60d6f4514816ae389672a05749cff83",
+                    Haval224Pass3 = "fcde1d9dff600a0f4bce47dcdb2e1cecea32f40e737cdab1c4328b1b",
+                    Haval224Pass4 = "73d4cebc413672a186ebb7ddbc7d97f0d9dbe0113d7c4e7d545ed3e0",
+                    Haval224Pass5 = "1a1c5cd21557e1c3492446c11192333fca49bb6179714eb272ecbc1a",
+                    Haval256Pass3 = "b6a189642296d66675e2fadc1c16a61397f547021b3d277315735af4f93ed266",
+                    Haval256Pass4 = "42e7abd841763cacbda24d7672a1c0b3214bb817faf09077474a0d896a82585b",
+                    Haval256Pass5 = "473329f2cd78c4602b07b10cdc67e38b2881f7abdc9908cc6e281c2c1608f23f",
+                },
+
+                // last block (128 bytes) has only 10 bytes unused (need 1 extra block for padding 11 bytes)
+                new HashTestCase
+                {
+                    Input = new string('A', 118),
+                    Haval128Pass3 = "e7d94352b228c245d2445eb8fb0d608e",
+                    Haval128Pass4 = "2aee4be1ecc2ee34a6964a86779ddb9d",
+                    Haval128Pass5 = "8bbc8797a3864f8fa4e0fc9bc0c32930",
+                    Haval160Pass3 = "0682ee0cceb07dc05bb13e82e9c64bdb45b85954",
+                    Haval160Pass4 = "cfe56dd93c627401e7588d2d9baf0fb4cbeb9db7",
+                    Haval160Pass5 = "1c0806c79e2f5861829048f66a3ffbedf36f6263",
+                    Haval192Pass3 = "51719bc489e420f1699af9f7d7fe8fe88ebad976e258aa58",
+                    Haval192Pass4 = "dd385155e4986f814cc70e6d99bb88b51a9012fa4e9f137c",
+                    Haval192Pass5 = "cb3d9e20c0fa0958c75a58259c0dafea4a9f72a6433b122f",
+                    Haval224Pass3 = "96d003eecfca2b982411504de104f98518072605aeae63717f70dd01",
+                    Haval224Pass4 = "7ba258e19f37db8072c2b37253837fe26d71c9f39ef8530275a1b061",
+                    Haval224Pass5 = "055b6e0df5f7d824270a6fbb90cceb558656c5fbc12889c7a2f31fa3",
+                    Haval256Pass3 = "8c39f5fe01cb73802c1557504dba877c2c3780a6689512242b53a0f57749f7ee",
+                    Haval256Pass4 = "91dd2e9ed78a6bec1d79cb4232a9231c93b56501e907b4831040a24e342b8810",
+                    Haval256Pass5 = "8ae26ac8fde788568065d24269a1e0cde7f886af1745168e161a05f53daaf2d7",
+                },
             };
         }
 
