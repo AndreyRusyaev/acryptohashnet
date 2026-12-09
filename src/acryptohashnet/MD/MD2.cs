@@ -210,7 +210,7 @@ namespace acryptohashnet
 
                 Buffer.BlockCopy(state, 0, result, 0, result.Length);
 
-                return state;
+                return result;
             }
         }
     }
