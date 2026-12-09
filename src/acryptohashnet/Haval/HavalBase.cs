@@ -111,7 +111,8 @@ namespace acryptohashnet
 
         protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
         {
-            var paddingBlocks = lastBlock.Length + 10 > BlockSizeValue ? 2 : 1;
+            // padding = 0x00000001 marker + zeros + 2-byte signature + 8-byte little-endian message length in bits (minimal size = 11 bytes)
+            var paddingBlocks = lastBlock.Length + 10 >= BlockSizeValue ? 2 : 1;
             var padding = new byte[paddingBlocks * BlockSizeValue];
 
             lastBlock.CopyTo(padding);

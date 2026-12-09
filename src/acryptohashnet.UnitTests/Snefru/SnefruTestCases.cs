@@ -10,6 +10,13 @@ namespace acryptohashnet.UnitTests
             {
                 new HashTestCase
                 {
+                    Input = "",
+                    Snefru = "8617f366566a011837f4fb4ba5bedea2",
+                    Snefru256 = "8617f366566a011837f4fb4ba5bedea2b892f3ed8b894023d16ae344b2be5881"
+                },
+
+                new HashTestCase
+                {
                     Input = "a",
                     Snefru = "bf5ce540ae51bc50399f96746c5a15bd",
                     Snefru256 = "45161589ac317be0ceba70db2573ddda6e668a31984b39bf65e4b664b584c63d"
@@ -118,6 +125,64 @@ namespace acryptohashnet.UnitTests
                     Input = "123456789\n",
                     Snefru = "6103721ccd8ad565d68e90b0f8906163",
                     Snefru256 = "4ca72639e40e9ab9c0c3f523c4449b3911632d374c124d7702192ec2e4e0b7a3"
+                },
+
+                // Snefru block-size boundaries, block size == 48
+                new HashTestCase
+                {
+                    Input = new string('A', 47), // BlockSize - 1
+                    Snefru = "014c7c3483cb685f2e000ee0ae243561",
+                    Snefru256 = "3d675b5ca8c3429357edd218da5f2033697cfe3383c058484c380e214e9c3250"
+                },
+
+                new HashTestCase
+                {
+                    Input = new string('A', 48), // BlockSize
+                    Snefru = "43ea5b9e50fc8acf76548c8a9c2e2858",
+                    Snefru256 = "066d9d9ca6baa7d743c182f514dfb5e3d5df7356a41d8b70e73f92c0f48f6eaf"
+                },
+
+                new HashTestCase
+                {
+                    Input = new string('A', 49), // BlockSize + 1
+                    Snefru = "1667e37727254fd069aa5fe097170da2",
+                    Snefru256 = "a8dd5b6223506e21560c1e03de0959111f51e7f461d19f28f4b9e3fe258ca968"
+                },
+
+                new HashTestCase
+                {
+                    Input = new string('A', 96), // 2 * BlockSize
+                    Snefru = "b9cb282b118a53b48c790e39312568ee",
+                    Snefru256 = "ca883845502da5fb934a98fbf4df38fb7b7c9f3a8499125307a7caeae4cfce22"
+                },
+
+                // Snefru256 block-size boundaries, block size 32
+                new HashTestCase
+                {
+                    Input = new string('A', 31), // BlockSize - 1
+                    Snefru = "496cacc490877cc86e3b536fdf4559ff",
+                    Snefru256 = "ac09ca5313fd7d4da9f834971149e4662d1ca3c3c7597b19c88d2ff112f887fd"
+                },
+
+                new HashTestCase
+                {
+                    Input = new string('A', 32), // BlockSize
+                    Snefru = "dd05fec25126759fa6b1d664d18718bd",
+                    Snefru256 = "c7bdf221e984c379929b124667f8215417bf2c859efd112a59cfe8abc2fb3201"
+                },
+
+                new HashTestCase
+                {
+                    Input = new string('A', 33), // BlockSize + 1
+                    Snefru = "a0c7b31133a49ba6a31f8978d1c8c08c",
+                    Snefru256 = "17eabe564f5416f96c920064856b1cfb1fc95d257f30861aa3843dfe2e731b36"
+                },
+
+                new HashTestCase
+                {
+                    Input = new string('A', 64), // 2 * BlockSize
+                    Snefru = "4119b2260e621a373327824a76439086",
+                    Snefru256 = "8f4c6979428c6a69cd548b70da6f90ac648d55f83efda68d7bce370a0fbcd71f"
                 }
             };
         }
