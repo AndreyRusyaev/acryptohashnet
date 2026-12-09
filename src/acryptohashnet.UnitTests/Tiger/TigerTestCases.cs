@@ -84,6 +84,22 @@ namespace acryptohashnet.UnitTests
                     Tiger = "631abdd103eb9a3d245b6dfd4d77b257fc7439501d1568dd",
                     Tiger2 = "9a45e77bee2f4d44a751cb36d5ba40c0026dfdff2a7167e0"
                 },
+
+                // last block (64 bytes) has 9 bytes (padding length) unused (no need extra block for padding 9 bytes)
+                new HashTestCase
+                {
+                    Input = new string('A', 55),
+                    Tiger = "bf5b2167af9c711b436b64ea83758b68ba2ab2aa237de069",
+                    Tiger2 = "d829c5d9f85a4d9c754c7ca7dce34f1cdcb7421bd85ad953"
+                },
+
+                // last block (64 bytes) has only 8 bytes (padding length) unused (need 1 extra block for padding 9 bytes)
+                new HashTestCase
+                {
+                    Input = new string('A', 56),
+                    Tiger = "36eb978549454bb160a5651dabd577c6dba7926e4bd1017b",
+                    Tiger2 = "7e73393834ceb53a866ce0fb4de18b1da47525af335f3f33"
+                },
             };
         }
 
