@@ -1043,7 +1043,11 @@ namespace acryptohashnet
 
         protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
         {
-            var padding = new byte[2 * BlockSizeValue];
+            // padding = zeros + 8-byte message length in bits
+            // Padding always adds one extra message-length block
+            // if message is block-aligned, it is added directly, otherwise current block is padded first.
+            var paddingBlocks = lastBlock.Length == 0 ? 1 : 2;
+            var padding = new byte[paddingBlocks * BlockSizeValue];
 
             lastBlock.CopyTo(padding);
 
