@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Versioning;
 
 namespace acryptohashnet.UnitTests
 {
@@ -37,6 +38,7 @@ namespace acryptohashnet.UnitTests
         }
 
         [Test]
+        [SupportedOSPlatform("windows")]
         public void Sha3_256_ValidateWithSystemCryptography()
         {
             var systemImpl = System.Security.Cryptography.SHA3_256.Create();
@@ -54,6 +56,7 @@ namespace acryptohashnet.UnitTests
         }
 
         [Test]
+        [SupportedOSPlatform("windows")]
         public void Sha3_384_ValidateWithSystemCryptography()
         {
             var systemImpl = System.Security.Cryptography.SHA3_384.Create();
@@ -71,6 +74,7 @@ namespace acryptohashnet.UnitTests
         }
 
         [Test]
+        [SupportedOSPlatform("windows")]
         public void Sha3_512_ValidateWithSystemCryptography()
         {
             var systemImpl = System.Security.Cryptography.SHA3_512.Create();
