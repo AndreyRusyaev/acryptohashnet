@@ -13,9 +13,10 @@ namespace acryptohashnet
             0x8000_0000_0000_8002, 0x8000_0000_0000_0080, 0x0000_0000_0000_800a, 0x8000_0000_8000_000a,
             0x8000_0000_8000_8081, 0x8000_0000_0000_8080, 0x0000_0000_8000_0001, 0x8000_0000_8000_8008
         };
+
         public static void Permute(Span<ulong> state)
         {
-            if (state.Length < 25)
+            if (state.Length != 25)
             {
                 throw new InvalidOperationException("State should be exactly 25 elements.");
             }
