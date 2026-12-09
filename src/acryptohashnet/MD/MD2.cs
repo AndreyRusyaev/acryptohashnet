@@ -94,7 +94,7 @@ namespace acryptohashnet
 
         private readonly HashState state = new HashState();
 
-        public readonly int[] checkSum = new int[16];
+        private readonly int[] checkSum = new int[16];
 
         private readonly int[] buffer = new int[48];
 
