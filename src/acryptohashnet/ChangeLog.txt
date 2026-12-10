@@ -1,3 +1,18 @@
+v3.2.0
+
+features:
+* .Net 10.0 included in NuGet package now.
+* Updated System.Memory to 4.6.3 for netstandard2.0.
+
+bugfix:
+* FIX #18: Correct Tiger, Haval, Snefru boundary padding.
+* Fix message length calculations for maximum allowed message sizes.
+* Fix incorrect MD2 result on reused instances.
+
+Breaking changes:
+
+* MD2.checkSum field no longer public
+
 v3.1.0
 
 * FEATURE: Original set of Keccak hash algorithms implemented.
