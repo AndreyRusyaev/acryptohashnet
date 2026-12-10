@@ -9,7 +9,9 @@ public class Sha3_512Benchmark
 {
     private System.Security.Cryptography.SHA512 cryptoProviderImpl = System.Security.Cryptography.SHA512.Create();
 
+#pragma warning disable SYSLIB0021 // SHA512Managed here is intentional
     private System.Security.Cryptography.SHA512Managed systemManagedImpl = new System.Security.Cryptography.SHA512Managed();
+#pragma warning restore SYSLIB0021
 
     private global::acryptohashnet.Sha2_512 sha2_512AcryptohashnetImpl = new global::acryptohashnet.Sha2_512();
 

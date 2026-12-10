@@ -10,8 +10,9 @@ public class SHA256Benchmark
 {
     private System.Security.Cryptography.SHA256 cryptoProviderImpl = System.Security.Cryptography.SHA256.Create();
 
+#pragma warning disable SYSLIB0021 // SHA256Managed here is intentional
     private System.Security.Cryptography.SHA256Managed systemManagedImpl = new System.Security.Cryptography.SHA256Managed();
-
+#pragma warning restore SYSLIB0021
     private global::acryptohashnet.Sha2_256 acryptohashnetImpl = new global::acryptohashnet.Sha2_256();
 
     [ParamsSource(nameof(InputSource))]
