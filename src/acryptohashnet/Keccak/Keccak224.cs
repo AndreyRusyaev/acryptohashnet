@@ -4,7 +4,7 @@ using System.Numerics;
 namespace acryptohashnet;
 
 /// <summary>
-/// Defined by 'Keccak implementation overview' article 
+/// Defined by 'Keccak implementation overview' article
 /// by Guido Bertoni, Joan Daeme, Michaël Peeters, Gilles Van Assche and Ronny Van Keer.
 /// https://keccak.team/keccak.html
 /// </summary>

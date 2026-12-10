@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace acryptohashnet;
 
 /// <summary>
-/// RIPEMD-128 is a plug-in substitute for RIPEMD (or MD4 and MD5, for that matter) with a 128-bit result. 
+/// RIPEMD-128 is a plug-in substitute for RIPEMD (or MD4 and MD5, for that matter) with a 128-bit result.
 /// </summary>
 public sealed class RIPEMD128 : BlockHashAlgorithm
 {
