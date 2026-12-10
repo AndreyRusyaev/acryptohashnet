@@ -7,8 +7,8 @@ namespace acryptohashnet.Benchmarks;
 [MemoryDiagnoser]
 public class TableLookupBenchmark
 {
-    private static readonly byte[] BytePi = new byte[]
-    {
+    private static readonly byte[] BytePi =
+    [
         041, 046, 067, 201,
         162, 216, 124, 001,
         061, 054, 084, 161,
@@ -88,10 +88,10 @@ public class TableLookupBenchmark
         143, 237, 031, 026,
         219, 153, 141, 051,
         159, 017, 131, 020
-    };
+    ];
 
-    private static readonly int[] IntPi = new int[]
-    {
+    private static readonly int[] IntPi =
+    [
         041, 046, 067, 201,
         162, 216, 124, 001,
         061, 054, 084, 161,
@@ -171,10 +171,10 @@ public class TableLookupBenchmark
         143, 237, 031, 026,
         219, 153, 141, 051,
         159, 017, 131, 020
-    };
+    ];
 
-    private static readonly uint[] UintPi = new uint[]
-    {
+    private static readonly uint[] UintPi =
+    [
         041, 046, 067, 201,
         162, 216, 124, 001,
         061, 054, 084, 161,
@@ -254,7 +254,7 @@ public class TableLookupBenchmark
         143, 237, 031, 026,
         219, 153, 141, 051,
         159, 017, 131, 020
-    };
+    ];
 
     public byte[] ByteBuffer { get; set; }
 

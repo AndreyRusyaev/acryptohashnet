@@ -6,7 +6,7 @@ internal class KeccakTestCases
 {
     public static IEnumerable<HashTestCase> All()
     {
-        return new []
+        return new[]
         {
             new HashTestCase
             {

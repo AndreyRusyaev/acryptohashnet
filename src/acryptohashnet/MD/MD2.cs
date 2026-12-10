@@ -199,7 +199,7 @@ public sealed class MD2 : BlockHashAlgorithm
         {
         }
 
-        public void Initialize() 
+        public void Initialize()
         {
             state.AsSpan().Clear();
         }

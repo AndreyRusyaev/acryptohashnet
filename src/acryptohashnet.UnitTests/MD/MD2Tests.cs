@@ -21,5 +21,5 @@ public class MD2Tests
     {
         var actual = new MD2().ComputeHash(Encoding.UTF8.GetBytes(input)).ToHexString();
         Assert.That(actual, Is.EqualTo(expected));
-    }        
+    }
 }

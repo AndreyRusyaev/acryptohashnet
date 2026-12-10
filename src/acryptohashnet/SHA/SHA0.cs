@@ -50,7 +50,7 @@ public sealed class SHA0 : BlockHashAlgorithm
         uint c = state.C;
         uint d = state.D;
         uint e = state.E;
-        
+
         // round 1
         for (int index = 0; index < 20 && index <= buffer.Length - 5; index += 5)
         {

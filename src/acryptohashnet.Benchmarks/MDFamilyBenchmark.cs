@@ -5,7 +5,7 @@ using BenchmarkDotNet.Attributes;
 
 namespace acryptohashnet.Benchmarks;
 
-[MemoryDiagnoser]    
+[MemoryDiagnoser]
 public class MDFamilyBenchmark
 {
     private global::acryptohashnet.MD2 md2Impl = new global::acryptohashnet.MD2();

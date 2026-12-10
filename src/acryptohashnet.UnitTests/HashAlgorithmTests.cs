@@ -104,7 +104,7 @@ internal class HashAlgorithmTests
         hashAlgorithm.Initialize();
         hashAlgorithm.TransformBlock(b1, 0, b1.Length, null, 0);
         hashAlgorithm.TransformBlock(b2, 0, b2.Length, null, 0);
-        hashAlgorithm.TransformFinalBlock(new byte[0], 0, 0);
+        hashAlgorithm.TransformFinalBlock([], 0, 0);
 
         Assert.That(
             hashAlgorithm.Hash?.ToHexString(),
@@ -125,7 +125,7 @@ internal class HashAlgorithmTests
             hashAlgorithm.TransformBlock(binaryMessage, ii, 1, null, 0);
         }
 
-        hashAlgorithm.TransformFinalBlock(new byte[0], 0, 0);
+        hashAlgorithm.TransformFinalBlock([], 0, 0);
 
         Assert.That(
             hashAlgorithm.Hash?.ToHexString(),
@@ -157,7 +157,7 @@ internal class HashAlgorithmTests
 
         hashAlgorithm.Initialize();
         hashAlgorithm.TransformBlock(binaryMessage, 0, binaryMessage.Length, null, 0);
-        hashAlgorithm.TransformFinalBlock(new byte[0], 0, 0);
+        hashAlgorithm.TransformFinalBlock([], 0, 0);
 
         Assert.That(
             hashAlgorithm.Hash?.ToHexString(),

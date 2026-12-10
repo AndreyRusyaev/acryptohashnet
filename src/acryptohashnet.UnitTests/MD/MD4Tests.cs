@@ -21,5 +21,5 @@ public class MD4Tests
     {
         var actual = new MD4().ComputeHash(Encoding.UTF8.GetBytes(input)).ToHexString();
         Assert.That(actual, Is.EqualTo(expected));
-    }        
+    }
 }

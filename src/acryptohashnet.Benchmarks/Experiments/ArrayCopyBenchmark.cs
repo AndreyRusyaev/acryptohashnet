@@ -35,7 +35,7 @@ public class ArrayCopyBenchmark
     [Benchmark]
     public void ManualCopy()
     {
-        for(int ii = 0; ii < Output.Length && ii < Input.Length; ii++)
+        for (int ii = 0; ii < Output.Length && ii < Input.Length; ii++)
         {
             Output[ii] = Input[ii];
         }

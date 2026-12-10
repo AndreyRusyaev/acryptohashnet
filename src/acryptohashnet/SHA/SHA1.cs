@@ -28,7 +28,7 @@ public sealed class SHA1 : BlockHashAlgorithm
     {
         HashSizeValue = 160;
     }
-    
+
     public override void Initialize()
     {
         base.Initialize();
