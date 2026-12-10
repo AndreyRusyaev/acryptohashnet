@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace acryptohashnet
@@ -111,6 +112,41 @@ namespace acryptohashnet
             bytes[2] = (byte)(input >> 16);
             bytes[1] = (byte)(input >> 8);
             bytes[0] = (byte)input;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void Copy(BigInteger input, Span<byte> bytes)
+        {
+            if (input.Sign < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(input), "Only unsigned input supported");
+            }
+
+            if (bytes.Length == 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(bytes));
+            }
+
+            bytes.Clear();
+
+            int index = 0;
+            while (true)
+            {
+                bytes[index] = (byte)(input & 0xFF);
+
+                index += 1;
+                input >>= 8;
+
+                if (input == BigInteger.Zero)
+                {
+                    break;
+                }
+
+                if (index >= bytes.Length)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(bytes), "Input does not fit into target array");
+                }
+            }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

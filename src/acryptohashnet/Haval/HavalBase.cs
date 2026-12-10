@@ -111,34 +111,24 @@ namespace acryptohashnet
 
         protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
         {
-            // padding = 0x00000001 marker + zeros + 2-byte signature + 8-byte little-endian message length in bits (minimal size = 11 bytes)
-            var paddingBlocks = lastBlock.Length + 10 >= BlockSizeValue ? 2 : 1;
+            // padding = 0x01 marker + zeros + 2-byte signature + 8-byte little-endian message length in bits (minimal size = 11 bytes)
+            var messageLengthBlockSize = 8;
+
+            EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+
+            var paddingBlocks = lastBlock.Length + 2 + messageLengthBlockSize >= BlockSizeValue ? 2 : 1;
             var padding = new byte[paddingBlocks * BlockSizeValue];
 
             lastBlock.CopyTo(padding);
 
-            // padding message with 00000001_00..000 bits
             padding[lastBlock.Length] = 0x01;
 
-            int endOffset = padding.Length - 10;
+            int endOffset = padding.Length - (2 + messageLengthBlockSize);
 
             padding[endOffset + 0] = signature[0];
             padding[endOffset + 1] = signature[1];
 
-            endOffset += 2;
-
-            byte[] messageLengthInBits = (messageLength << 3).ToByteArray();
-            if (messageLengthInBits.Length > 8)
-            {
-                var supportedLength = BigInteger.Pow(2, 8 << 3) - 1;
-                throw new InvalidOperationException(
-                    $"Message is too long for this hash algorithm. Actual: {messageLength}, Max supported: {supportedLength} bytes.");
-            }
-
-            for (int ii = 0; ii < messageLengthInBits.Length; ii++)
-            {
-                padding[endOffset + ii] = messageLengthInBits[ii];
-            }
+            LittleEndian.Copy(messageLength << 3, padding.AsSpan(padding.Length - messageLengthBlockSize));
 
             return padding;
         }

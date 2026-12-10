@@ -1044,25 +1044,16 @@ namespace acryptohashnet
         protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
         {
             // padding = zeros + 8-byte big-endian message length in bits (minimal size == block size)
+            var messageLengthBlockSize = 8;
+
+            EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+
             var paddingBlocks = lastBlock.Length == 0 ? 1 : 2;
             var padding = new byte[paddingBlocks * BlockSizeValue];
 
             lastBlock.CopyTo(padding);
 
-            int endOffset = padding.Length - 8;
-
-            byte[] messageLengthInBits = (messageLength << 3).ToByteArray();
-            if (messageLengthInBits.Length > 8)
-            {
-                var supportedLength = BigInteger.Pow(2, 8 << 3) - 1;
-                throw new InvalidOperationException(
-                    $"Message is too long for this hash algorithm. Actual: {messageLength}, Max supported: {supportedLength} bytes.");
-            }
-
-            for (int ii = 8 - messageLengthInBits.Length; ii < 8; ii++)
-            {
-                padding[endOffset + ii] = messageLengthInBits[7 - ii];
-            }
+            BigEndian.Copy(messageLength << 3, padding.AsSpan(padding.Length - messageLengthBlockSize));
 
             return padding;
         }
