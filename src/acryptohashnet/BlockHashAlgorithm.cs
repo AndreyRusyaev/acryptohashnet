@@ -34,7 +34,7 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     public int BlockSize { get; private set; }
 
     /// <summary>
-    /// Size of algorithm block in bytes.
+    /// Padding mode used by generated padding; PaddingType.Custom requires an override of '<see cref="GeneratePaddingBlocks"/>' method.
     /// </summary>
     public PaddingType PaddingType { get; private set; }
 

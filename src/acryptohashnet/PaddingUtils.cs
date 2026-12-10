@@ -12,7 +12,7 @@ internal static class PaddingUtils
         if (messageLengthInBytes > maxMessageLengthInBytes)
         {
             throw new InvalidOperationException(
-                $"Message is too long to fit in byte[{targetSizeInBytes}]. Actual: {messageLengthInBytes}, Max supported: {maxMessageLengthInBytes} bytes.");
+                $"Message is too long for this hash algorithm. Actual: {messageLengthInBytes}, Max supported: {maxMessageLengthInBytes} bytes.");
         }
     }
 }
