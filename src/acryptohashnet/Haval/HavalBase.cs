@@ -12,8 +12,8 @@ public abstract class HavalBase : BlockHashAlgorithm
 {
     private const uint HavalVersion = 1;
 
-    private static readonly uint[] WordOrders = new uint[]
-    {
+    private static readonly uint[] WordOrders =
+    [
         // pass 2
         05, 14, 26, 18, 11, 28, 07, 16, 00, 23, 20, 22, 01, 10, 04, 08,
         30, 03, 21, 09, 17, 24, 29, 06, 19, 12, 15, 13, 02, 25, 31, 27,
@@ -26,10 +26,10 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 5
         27, 03, 21, 26, 17, 11, 20, 29, 19, 00, 12, 07, 13, 08, 31, 10,
         05, 09, 14, 30, 18, 06, 28, 24, 02, 23, 16, 22, 04, 01, 25, 15
-    };
+    ];
 
-    private static readonly uint[] Constants = new uint[]
-    {
+    private static readonly uint[] Constants =
+    [
         // pass 2
         0x452821e6, 0x38d01377, 0xbe5466cf, 0x34e90c6c, 0xc0ac29b7, 0xc97c50dd, 0x3f84d5b5, 0xb5470917,
         0x9216d5d9, 0x8979fb1b, 0xd1310ba6, 0x98dfb5ac, 0x2ffd72db, 0xd01adfb7, 0xb8e1afed, 0x6a267e96,
@@ -50,7 +50,7 @@ public abstract class HavalBase : BlockHashAlgorithm
         0x7d84a5c3, 0x3b8b5ebe, 0xe06f75d8, 0x85c12073, 0x401a449f, 0x56c16aa6, 0x4ed3aa62, 0x363f7706,
         0x1bfedf72, 0x429b023d, 0x37d0d724, 0xd00a1248, 0xdb0fead3, 0x49f1c09b, 0x075372c9, 0x80991b7b,
         0x25d479d8, 0xf6e8def7, 0xe3fe501a, 0xb6794c3b, 0x976ce0bd, 0x04c006ba, 0xc1a94fb6, 0x409f60c4
-    };
+    ];
 
     private readonly HavalHashSize havalHashSize;
 
@@ -88,7 +88,7 @@ public abstract class HavalBase : BlockHashAlgorithm
 
     protected override void ProcessBlock(ReadOnlySpan<byte> block)
     {
-        LittleEndian.Copy(block, buffer.AsSpan(0, BlockSizeValue));
+        LittleEndian.Copy(block, buffer.AsSpan(0, BlockSize));
 
         for (int ii = 32; ii < buffer.Length; ii++)
         {
@@ -114,10 +114,10 @@ public abstract class HavalBase : BlockHashAlgorithm
         // padding = 0x01 marker + zeros + 2-byte signature + 8-byte little-endian message length in bits (minimal size = 11 bytes)
         var messageLengthBlockSize = 8;
 
-        EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+        PaddingUtils.EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
 
-        var paddingBlocks = lastBlock.Length + 2 + messageLengthBlockSize >= BlockSizeValue ? 2 : 1;
-        var padding = new byte[paddingBlocks * BlockSizeValue];
+        var paddingBlocks = lastBlock.Length + 2 + messageLengthBlockSize >= BlockSize ? 2 : 1;
+        var padding = new byte[paddingBlocks * BlockSize];
 
         lastBlock.CopyTo(padding);
 
@@ -152,42 +152,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 1
         for (int ii = 0; ii < 32; ii += 8)
         {
-            uint t = F1phi3(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F1phi3(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0];
 
-            t = F1phi3(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F1phi3(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1];
 
-            t = F1phi3(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F1phi3(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2];
 
-            t = F1phi3(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F1phi3(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3];
 
-            t = F1phi3(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F1phi3(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4];
 
-            t = F1phi3(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F1phi3(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5];
 
-            t = F1phi3(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F1phi3(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6];
 
-            t = F1phi3(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F1phi3(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7];
@@ -196,42 +196,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 2
         for (int ii = 32; ii < 64; ii += 8)
         {
-            uint t = F2phi3(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F2phi3(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F2phi3(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F2phi3(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F2phi3(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F2phi3(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F2phi3(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F2phi3(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F2phi3(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F2phi3(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F2phi3(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F2phi3(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F2phi3(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F2phi3(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F2phi3(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F2phi3(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -240,42 +240,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 3
         for (int ii = 64; ii < 96; ii += 8)
         {
-            uint t = F3phi3(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F3phi3(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F3phi3(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F3phi3(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F3phi3(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F3phi3(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F3phi3(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F3phi3(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F3phi3(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F3phi3(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F3phi3(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F3phi3(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F3phi3(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F3phi3(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F3phi3(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F3phi3(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -305,42 +305,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 1
         for (int ii = 0; ii < 32; ii += 8)
         {
-            uint t = F1phi4(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F1phi4(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0];
 
-            t = F1phi4(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F1phi4(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1];
 
-            t = F1phi4(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F1phi4(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2];
 
-            t = F1phi4(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F1phi4(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3];
 
-            t = F1phi4(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F1phi4(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4];
 
-            t = F1phi4(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F1phi4(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5];
 
-            t = F1phi4(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F1phi4(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6];
 
-            t = F1phi4(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F1phi4(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7];
@@ -349,42 +349,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 2
         for (int ii = 32; ii < 64; ii += 8)
         {
-            uint t = F2phi4(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F2phi4(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F2phi4(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F2phi4(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F2phi4(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F2phi4(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F2phi4(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F2phi4(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F2phi4(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F2phi4(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F2phi4(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F2phi4(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F2phi4(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F2phi4(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F2phi4(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F2phi4(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -393,42 +393,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 3
         for (int ii = 64; ii < 96; ii += 8)
         {
-            uint t = F3phi4(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F3phi4(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F3phi4(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F3phi4(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F3phi4(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F3phi4(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F3phi4(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F3phi4(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F3phi4(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F3phi4(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F3phi4(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F3phi4(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F3phi4(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F3phi4(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F3phi4(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F3phi4(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -437,42 +437,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 4
         for (int ii = 96; ii < 128; ii += 8)
         {
-            uint t = F4phi4(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F4phi4(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F4phi4(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F4phi4(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F4phi4(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F4phi4(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F4phi4(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F4phi4(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F4phi4(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F4phi4(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F4phi4(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F4phi4(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F4phi4(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F4phi4(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F4phi4(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F4phi4(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -502,42 +502,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 1
         for (int ii = 0; ii < 32; ii += 8)
         {
-            uint t = F1phi5(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F1phi5(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0];
 
-            t = F1phi5(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F1phi5(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1];
 
-            t = F1phi5(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F1phi5(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2];
 
-            t = F1phi5(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F1phi5(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3];
 
-            t = F1phi5(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F1phi5(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4];
 
-            t = F1phi5(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F1phi5(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5];
 
-            t = F1phi5(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F1phi5(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6];
 
-            t = F1phi5(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F1phi5(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7];
@@ -546,43 +546,43 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 2
         for (int ii = 32; ii < 64; ii += 8)
         {
-            uint t = F2phi5(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F2phi5(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F2phi5(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F2phi5(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F2phi5(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F2phi5(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F2phi5(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F2phi5(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7);
             t4 += buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F2phi5(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F2phi5(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F2phi5(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F2phi5(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F2phi5(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F2phi5(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F2phi5(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F2phi5(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -591,42 +591,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 3
         for (int ii = 64; ii < 96; ii += 8)
         {
-            uint t = F3phi5(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F3phi5(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F3phi5(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F3phi5(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F3phi5(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F3phi5(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F3phi5(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F3phi5(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F3phi5(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F3phi5(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F3phi5(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F3phi5(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F3phi5(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F3phi5(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F3phi5(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F3phi5(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -635,42 +635,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 4
         for (int ii = 96; ii < 128; ii += 8)
         {
-            uint t = F4phi5(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F4phi5(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F4phi5(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F4phi5(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F4phi5(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F4phi5(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F4phi5(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F4phi5(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F4phi5(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F4phi5(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F4phi5(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F4phi5(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F4phi5(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F4phi5(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F4phi5(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F4phi5(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -679,42 +679,42 @@ public abstract class HavalBase : BlockHashAlgorithm
         // pass 5
         for (int ii = 128; ii < 160; ii += 8)
         {
-            uint t = F5phi5(t6, t5, t4, t3, t2, t1, t0);
+            uint t = HavalFunctions.F5phi5(t6, t5, t4, t3, t2, t1, t0);
 
             t7 = t7.RotateRight(11);
             t7 += t.RotateRight(7) + buffer[ii + 0] + Constants[(ii + 0) - 32];
 
-            t = F5phi5(t5, t4, t3, t2, t1, t0, t7);
+            t = HavalFunctions.F5phi5(t5, t4, t3, t2, t1, t0, t7);
 
             t6 = t6.RotateRight(11);
             t6 += t.RotateRight(7) + buffer[ii + 1] + Constants[(ii + 1) - 32];
 
-            t = F5phi5(t4, t3, t2, t1, t0, t7, t6);
+            t = HavalFunctions.F5phi5(t4, t3, t2, t1, t0, t7, t6);
 
             t5 = t5.RotateRight(11);
             t5 += t.RotateRight(7) + buffer[ii + 2] + Constants[(ii + 2) - 32];
 
-            t = F5phi5(t3, t2, t1, t0, t7, t6, t5);
+            t = HavalFunctions.F5phi5(t3, t2, t1, t0, t7, t6, t5);
 
             t4 = t4.RotateRight(11);
             t4 += t.RotateRight(7) + buffer[ii + 3] + Constants[(ii + 3) - 32];
 
-            t = F5phi5(t2, t1, t0, t7, t6, t5, t4);
+            t = HavalFunctions.F5phi5(t2, t1, t0, t7, t6, t5, t4);
 
             t3 = t3.RotateRight(11);
             t3 += t.RotateRight(7) + buffer[ii + 4] + Constants[(ii + 4) - 32];
 
-            t = F5phi5(t1, t0, t7, t6, t5, t4, t3);
+            t = HavalFunctions.F5phi5(t1, t0, t7, t6, t5, t4, t3);
 
             t2 = t2.RotateRight(11);
             t2 += t.RotateRight(7) + buffer[ii + 5] + Constants[(ii + 5) - 32];
 
-            t = F5phi5(t0, t7, t6, t5, t4, t3, t2);
+            t = HavalFunctions.F5phi5(t0, t7, t6, t5, t4, t3, t2);
 
             t1 = t1.RotateRight(11);
             t1 += t.RotateRight(7) + buffer[ii + 6] + Constants[(ii + 6) - 32];
 
-            t = F5phi5(t7, t6, t5, t4, t3, t2, t1);
+            t = HavalFunctions.F5phi5(t7, t6, t5, t4, t3, t2, t1);
 
             t0 = t0.RotateRight(11);
             t0 += t.RotateRight(7) + buffer[ii + 7] + Constants[(ii + 7) - 32];
@@ -728,113 +728,6 @@ public abstract class HavalBase : BlockHashAlgorithm
         state.T5 += t5;
         state.T6 += t6;
         state.T7 += t7;
-    }
-
-    // common
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F1(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return x1 & (x0 ^ x4) ^ x2 & x5 ^ x3 & x6 ^ x0;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F2(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return x2 & (x1 & ~x3 ^ x4 & x5 ^ x6 ^ x0) ^ x4 & (x1 ^ x5) ^ x3 & x5 ^ x0;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F3(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return x3 & (x1 & x2 ^ x6 ^ x0) ^ x1 & x4 ^ x2 & x5 ^ x0;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F4(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return x4 & (x5 & ~x2 ^ x3 & ~x6 ^ x1 ^ x6 ^ x0) ^ x3 & (x1 & x2 ^ x5 ^ x6) ^ x2 & x6 ^ x0;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F5(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return x0 & (x1 & x2 & x3 ^ ~x5) ^ x1 & x4 ^ x2 & x5 ^ x3 & x6;
-    }
-
-    // pass 3
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F1phi3(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F1(x1, x0, x3, x5, x6, x2, x4);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F2phi3(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F2(x4, x2, x1, x0, x5, x3, x6);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F3phi3(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F3(x6, x1, x2, x3, x4, x5, x0);
-    }
-
-    // pass 4
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F1phi4(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F1(x2, x6, x1, x4, x5, x3, x0);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F2phi4(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F2(x3, x5, x2, x0, x1, x6, x4);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F3phi4(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F3(x1, x4, x3, x6, x0, x2, x5);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F4phi4(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F4(x6, x4, x0, x5, x2, x1, x3);
-    }
-
-    // pass 5
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F1phi5(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F1(x3, x4, x1, x0, x5, x2, x6);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F2phi5(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F2(x6, x2, x1, x0, x3, x4, x5);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F3phi5(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F3(x2, x6, x0, x4, x3, x1, x5);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F4phi5(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F4(x1, x5, x3, x2, x0, x4, x6);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private uint F5phi5(uint x6, uint x5, uint x4, uint x3, uint x2, uint x1, uint x0)
-    {
-        return F5(x2, x5, x0, x6, x4, x3, x1);
     }
 
     private sealed class HashState

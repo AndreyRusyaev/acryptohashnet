@@ -10,7 +10,7 @@ public sealed class Sha3_384 : BlockHashAlgorithm
 {
     private readonly ulong[] state = new ulong[25];
 
-    public Sha3_384() : base(104)
+    public Sha3_384() : base(104, PaddingType.Custom)
     {
         HashSizeValue = 384;
     }
@@ -18,7 +18,7 @@ public sealed class Sha3_384 : BlockHashAlgorithm
     public override void Initialize()
     {
         base.Initialize();
-        state.AsSpan().Fill(0);
+        state.AsSpan().Clear();
     }
 
     protected override void ProcessBlock(ReadOnlySpan<byte> block)

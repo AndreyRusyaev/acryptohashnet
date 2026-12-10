@@ -20,7 +20,7 @@ public sealed class Keccak512 : BlockHashAlgorithm
     public override void Initialize()
     {
         base.Initialize();
-        state.AsSpan().Fill(0);
+        state.AsSpan().Clear();
     }
 
     protected override void ProcessBlock(ReadOnlySpan<byte> block)

@@ -9,10 +9,6 @@ namespace acryptohashnet;
 /// </summary>
 public abstract class BlockHashAlgorithm : HashAlgorithm
 {
-    protected readonly int BlockSizeValue;
-
-    protected PaddingType PaddingType = PaddingType.Custom;
-
     private readonly byte[] lastBlock;
 
     private int lastBlockLength;
@@ -23,18 +19,24 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     /// Block hash algorithm ctor.
     /// </summary>
     /// <param name="blockSize">size of the block for algorithm in bytes</param>
-    public BlockHashAlgorithm(int blockSize)
+    public BlockHashAlgorithm(int blockSize, PaddingType paddingType = PaddingType.Custom)
     {
-        BlockSizeValue = blockSize;
-        HashSizeValue = blockSize << 3; // * 8
+        BlockSize = blockSize;
+        PaddingType = paddingType;
 
-        lastBlock = new byte[BlockSizeValue];
+        HashSizeValue = blockSize << 3; // * 8
+        lastBlock = new byte[BlockSize];
     }
 
     /// <summary>
     /// Size of algorithm block in bytes.
     /// </summary>
-    public int BlockSize => BlockSizeValue;
+    public int BlockSize { get; private set; }
+
+    /// <summary>
+    /// Size of algorithm block in bytes.
+    /// </summary>
+    public PaddingType PaddingType { get; private set; }
 
     /// <summary>
     /// Initialization algorithm variables.
@@ -81,43 +83,43 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     /// Main hash procedure.
     /// </summary>
     /// <param name="array">byte array</param>
-    /// <param name="offset">offset in array</param>
-    /// <param name="length">length of block for processing</param>
-    protected sealed override void HashCore(byte[] array, int offset, int length)
+    /// <param name="ibStart">offset in array</param>
+    /// <param name="cbSize">length of block for processing</param>
+    protected sealed override void HashCore(byte[] array, int ibStart, int cbSize)
     {
-        if (length == 0)
+        if (cbSize == 0)
         {
             return;
         }
 
-        messageLength += length;
+        messageLength += cbSize;
 
         if (lastBlockLength > 0)
         {
-            int lastBlockRemaining = BlockSizeValue - lastBlockLength;
-            if (length >= lastBlockRemaining)
+            int lastBlockRemaining = BlockSize - lastBlockLength;
+            if (cbSize >= lastBlockRemaining)
             {
-                array.AsSpan(offset, lastBlockRemaining).CopyTo(lastBlock.AsSpan(lastBlockLength));
+                array.AsSpan(ibStart, lastBlockRemaining).CopyTo(lastBlock.AsSpan(lastBlockLength));
 
                 ProcessBlock(lastBlock);
-                offset += lastBlockRemaining;
-                length -= lastBlockRemaining;
+                ibStart += lastBlockRemaining;
+                cbSize -= lastBlockRemaining;
 
                 lastBlockLength = 0;
             }
         }
 
-        while (length >= BlockSizeValue)
+        while (cbSize >= BlockSize)
         {
-            ProcessBlock(array.AsSpan(offset, BlockSizeValue));
-            offset += BlockSizeValue;
-            length -= BlockSizeValue;
+            ProcessBlock(array.AsSpan(ibStart, BlockSize));
+            ibStart += BlockSize;
+            cbSize -= BlockSize;
         }
 
-        if (length > 0)
+        if (cbSize > 0)
         {
-            array.AsSpan(offset, length).CopyTo(lastBlock.AsSpan(lastBlockLength));
-            lastBlockLength += length;
+            array.AsSpan(ibStart, cbSize).CopyTo(lastBlock.AsSpan(lastBlockLength));
+            lastBlockLength += cbSize;
         }
     }
 
@@ -133,9 +135,9 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         }
 
         var padding = GeneratePaddingBlocks(lastBlock.AsSpan(0, lastBlockLength), messageLength);
-        for (int ii = 0; ii < padding.Length; ii += BlockSizeValue)
+        for (int ii = 0; ii < padding.Length; ii += BlockSize)
         {
-            ProcessBlock(padding.AsSpan(ii, BlockSizeValue));
+            ProcessBlock(padding.AsSpan(ii, BlockSize));
         }
 
         return ProcessFinalBlock();
@@ -146,10 +148,10 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         // padding = 0x80 marker + zeros + 8-byte little-endian message length in bits (minimal size = 9 bytes)
         const int messageLengthBlockSize = 8;
 
-        EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+        PaddingUtils.EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
 
-        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSizeValue ? 2 : 1;
-        var padding = new byte[paddingBlocks * BlockSizeValue];
+        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSize ? 2 : 1;
+        var padding = new byte[paddingBlocks * BlockSize];
 
         lastBlock.CopyTo(padding);
 
@@ -165,10 +167,10 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         // padding = 0x80 marker + zeros + 8-byte big-endian message length in bits (minimal size = 9 bytes)
         const int messageLengthBlockSize = 8;
 
-        EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+        PaddingUtils.EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
 
-        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSizeValue ? 2 : 1;
-        var padding = new byte[paddingBlocks * BlockSizeValue];
+        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSize ? 2 : 1;
+        var padding = new byte[paddingBlocks * BlockSize];
 
         lastBlock.CopyTo(padding);
 
@@ -184,10 +186,10 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         // padding = 0x80 marker + zeros + 16-byte big-endian message length in bits (minimal size = 17 bytes)
         const int messageLengthBlockSize = 16;
 
-        EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+        PaddingUtils.EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
 
-        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSizeValue ? 2 : 1;
-        var padding = new byte[paddingBlocks * BlockSizeValue];
+        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSize ? 2 : 1;
+        var padding = new byte[paddingBlocks * BlockSize];
 
         lastBlock.CopyTo(padding);
 
@@ -197,16 +199,5 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         BigEndian.Copy(messageLengthInBits, padding.AsSpan(padding.Length - messageLengthBlockSize));
 
         return padding;
-    }
-
-    protected void EnsureMessageLengthInBitsFitInNBytes(BigInteger messageLengthInBytes, int targetSizeInBytes)
-    {
-        BigInteger maxMessageLengthInBits = (BigInteger.One << (targetSizeInBytes << 3)) - 1;
-        BigInteger maxMessageLengthInBytes = maxMessageLengthInBits >> 3;
-        if (messageLengthInBytes > maxMessageLengthInBytes)
-        {
-            throw new InvalidOperationException(
-                $"Message is too long for this hash algorithm. Actual: {messageLengthInBytes}, Max supported: {maxMessageLengthInBytes} bytes.");
-        }
     }
 }

@@ -19,10 +19,10 @@ public sealed class Tiger : TigerBase
         // padding = 0x01 byte marker + zeros + 8-byte little-endian message length in bits (minimal size = 9 bytes)
         var messageLengthBlockSize = 8;
 
-        EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
+        PaddingUtils.EnsureMessageLengthInBitsFitInNBytes(messageLength, messageLengthBlockSize);
 
-        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSizeValue ? 2 : 1;
-        var padding = new byte[paddingBlocks * BlockSizeValue];
+        var paddingBlocks = lastBlock.Length + messageLengthBlockSize >= BlockSize ? 2 : 1;
+        var padding = new byte[paddingBlocks * BlockSize];
 
         lastBlock.CopyTo(padding);
 

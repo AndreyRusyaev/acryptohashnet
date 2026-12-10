@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace acryptohashnet;
+﻿namespace acryptohashnet;
 
 /// <summary>
 /// Tiger: A Fast New Cryptographic Hash Function (Designed in 1995)
@@ -10,8 +8,7 @@ namespace acryptohashnet;
 /// </summary>
 public sealed class Tiger2 : TigerBase
 {
-    public Tiger2() : base()
+    public Tiger2() : base(PaddingType.OneZeroFillAnd8BytesMessageLengthLittleEndian)
     {
-        PaddingType = PaddingType.OneZeroFillAnd8BytesMessageLengthLittleEndian;
     }
 }
