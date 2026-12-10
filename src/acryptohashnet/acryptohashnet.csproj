@@ -1,10 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>netstandard2.0; netstandard2.1; net6.0; net8.0</TargetFrameworks>
+        <TargetFrameworks>netstandard2.0;netstandard2.1;net6.0;net8.0;net10.0</TargetFrameworks>
         <Nullable Condition=" '$(TargetFramework)' != 'netstandard2.0' ">enable</Nullable>
-        <Version>3.1.0</Version>
+        <Version>3.2.0</Version>
         <LangVersion>latest</LangVersion>
+
+        <WarningLevel>4</WarningLevel>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <AnalysisLevel>latest-recommended</AnalysisLevel>
 
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     </PropertyGroup>
@@ -39,7 +45,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="System.Memory" Version="4.5.5" Condition=" '$(TargetFramework)' == 'netstandard2.0' " />
+      <PackageReference Include="System.Memory" Version="4.6.3" Condition=" '$(TargetFramework)' == 'netstandard2.0' " />
     </ItemGroup>
 
     <ItemGroup>

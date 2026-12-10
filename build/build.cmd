@@ -1,5 +1,7 @@
 @echo off
 setlocal
 
-powershell -ExecutionPolicy ByPass -NoProfile -file ./build.ps1
+THISSCRIPTDIRECTORY=%~dp0
+
+pwsh -ExecutionPolicy ByPass -NoProfile -file "%THISSCRIPTDIRECTORY%build.ps1"
 exit /b %ERRORLEVEL%
