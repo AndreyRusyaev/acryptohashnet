@@ -14,7 +14,7 @@ internal sealed class SpeedTestRenderer
     private readonly int[] columnWidths;
     private readonly InvocationConfiguration invocationConfiguration;
 
-    public SpeedTestRenderer(HashAlgorithmInfo[] algorithms, int[] inputSizes, InvocationConfiguration invocationConfiguration)
+    public SpeedTestRenderer(HashAlgorithmInfo[] algorithms, long[] inputSizes, InvocationConfiguration invocationConfiguration)
     {
         this.invocationConfiguration = invocationConfiguration;
 
@@ -64,14 +64,9 @@ internal sealed class SpeedTestRenderer
     {
     }
 
-    private static string[] BuildHeaders(int[] inputSizes)
+    private static string[] BuildHeaders(long[] inputSizes)
     {
-        return [" ", .. inputSizes.Select(FormatInputSizeHeader)];
-    }
-
-    private static string FormatInputSizeHeader(int inputSize)
-    {
-        return $"Input Size = {DataFormatter.FormatFileSize(inputSize)}";
+        return [" ", .. inputSizes.Select(inputSize => $"Input Size = {DataFormatter.FormatFileSize(inputSize)}")];
     }
 
     private static int[] ComputeColumnWidths(HashAlgorithmInfo[] algorithms, string[] headers)
@@ -84,9 +79,9 @@ internal sealed class SpeedTestRenderer
         return [nameWidth, .. inputSizeWidths];
     }
 
-    private static void WriteErrorRow(string name, int[] columnWidths, InvocationConfiguration invocationConfiguration)
+    private static void WriteErrorRow(string algorithmName, int[] columnWidths, InvocationConfiguration invocationConfiguration)
     {
-        string[] cells = [name, .. Enumerable.Repeat("ERROR", columnWidths.Length - 1)];
+        string[] cells = [algorithmName, .. Enumerable.Repeat("ERROR", columnWidths.Length - 1)];
         TableFormatter.PrintRow(cells, columnWidths, invocationConfiguration);
     }
 

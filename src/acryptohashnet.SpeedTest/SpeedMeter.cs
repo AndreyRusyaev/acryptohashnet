@@ -12,7 +12,7 @@ internal static class SpeedMeter
 
     private const int MinimumIterations = 10;
 
-    public static Measurement MeasureRandomInput(HashAlgorithm algorithm, int inputSize)
+    public static Measurement MeasureRandomInput(HashAlgorithm algorithm, long inputSize)
     {
         var input = GenerateInput(inputSize);
 
@@ -36,7 +36,7 @@ internal static class SpeedMeter
         return new Measurement(totalBytes, stopwatch.Elapsed, iterations);
     }
 
-    private static byte[] GenerateInput(int sizeInBytes)
+    private static byte[] GenerateInput(long sizeInBytes)
     {
         var input = new byte[sizeInBytes];
         Random.Shared.NextBytes(input);

@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace acryptohashnet.SpeedTest;
 
-internal readonly record struct InputSizeSpeedReport(int InputSize, double BytesPerSecond, double HashesPerSecond);
+internal readonly record struct InputSizeSpeedReport(long InputSize, double BytesPerSecond, double HashesPerSecond);
 
 internal readonly record struct AlgorithmSpeedReport(string AlgorithmName, Exception? Error, IReadOnlyList<InputSizeSpeedReport> Records);
 
 internal static class SpeedTestReport
 {
-    public static AlgorithmSpeedReport GenerateReport(HashAlgorithmInfo algorithmInfo, int[] inputSizes)
+    public static AlgorithmSpeedReport GenerateReport(HashAlgorithmInfo algorithmInfo, long[] inputSizes)
     {
         var records = new List<InputSizeSpeedReport>();
 

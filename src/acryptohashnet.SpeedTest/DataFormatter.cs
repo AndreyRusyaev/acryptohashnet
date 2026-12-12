@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 using System.Linq;
 
@@ -6,12 +5,12 @@ namespace acryptohashnet.SpeedTest;
 
 internal static class DataFormatter
 {
-    public static string FormatHashFilter(string[]? hashFilter)
+    public static string FormatHashFilter(string[] hashFilter)
     {
-        return (hashFilter == null || hashFilter.Length == 0) ? "All" : string.Join(", ", hashFilter);
+        return hashFilter.Length == 0 ? "All" : string.Join(", ", hashFilter);
     }
 
-    public static string FormatFileSizes(int[] fileSizes, string separator)
+    public static string FormatFileSizes(long[] fileSizes, string separator)
     {
         return string.Join(separator, fileSizes.Select(inputSize => FormatFileSize(inputSize)));
     }

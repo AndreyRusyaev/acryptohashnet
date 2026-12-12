@@ -31,9 +31,9 @@ internal sealed class HashAlgorithmCatalog : IDisposable
         return true;
     }
 
-    public IEnumerable<HashAlgorithmInfo> GetFilteredSet(string[]? hashFilter)
+    public IEnumerable<HashAlgorithmInfo> GetFilteredSet(string[] hashFilter)
     {
-        if (hashFilter == null || hashFilter.Length == 0)
+        if (hashFilter.Length == 0)
         {
             foreach (var hashAlgorithmInfo in data.Values)
             {
