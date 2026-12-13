@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="acryptohashnet.Benchmarks/acryptohashnet.Benchmarks.csproj" />
+  <Project Path="acryptohashnet.SpeedTest/acryptohashnet.SpeedTest.csproj" />
   <Project Path="acryptohashnet.UnitTests/acryptohashnet.UnitTests.csproj" />
   <Project Path="acryptohashnet/acryptohashnet.csproj" />
 </Solution>
