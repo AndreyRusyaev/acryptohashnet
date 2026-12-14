@@ -237,7 +237,103 @@ internal static class SHAFamilyTestCases
                 Sha3_256 = "85bd0e34cf551cf96fc8b76d245ba271b55acc5f765456384c30f14e19afdeec",
                 Sha3_384 = "42f906466d4a6c3c5f9d57fcab9a5f41a76fab51d2962dc7a4d882810590aad7fa21ff05182a7f67bf671a56c250f847",
                 Sha3_512 = "40543ddb862c6e4a254d8eedae2a059cfb216ada7061d54aa9d90b9817935128b24508537bbdd9cc9b596169fc49e6e2e424d18fd8ec94e39d1fd5daa410b67f"
-            }
+            },
+
+            // Sha2_224, Sha2_256 block size
+            new HashTestCase
+            {
+                Message = new string('A', 64), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Sha0 = "e3d940d3d0dc93a8a0845087e7ff215547a3cbe4",
+                Sha1 = "30b86e44e6001403827a62c58b08893e77cf121f",
+                Sha2_224 = "4917932cbc82c60f903af142922993d67cb5a1b3845b86f0689e4392",
+                Sha2_256 = "d53eda7a637c99cc7fb566d96e9fa109bf15c478410a3f5eb4d4c4e26cd081f6",
+                Sha2_384 = "73d500e86db07d18671881331a36ab46006deb2f73eb34d6d6520906a3098527aa7e8fb2a794c95ee3a6aa3dc8925a3f",
+                Sha2_512 = "9459164c6b4a58f46a4f4bc08133a5b9c6b50ca69e146ad19b6d10f3e2b2d96b575221ed8f7dedc390a19650cebe59f76f7d60f105e691ebdc14376ebb15e2b0",
+                Sha3_224 = "b4857e221c02748ff90487df74b006216e432bca32771282cd3d524d",
+                Sha3_256 = "bdebce96df8897e1e69e82fb75d1c2c6ef28fc4aafdedab73acb4f1803ee2b5f",
+                Sha3_384 = "27e092c180b698dfb078cfceca611a163d0bba188c42b018967aeb88f73c8ee89071eb7c5bfb7bf78c77c4f7983830b7",
+                Sha3_512 = "00f9f12ffd297a251e3670c9cb9ea25231afb1fd2c5e463f9104466589e103b436fe7fd2b06263ac1b2ff776d9ccc3871ea471912c31e99b3dc146a37335d4f3"
+            },
+
+            // Sha3_512 block size
+            new HashTestCase
+            {
+                Message = new string('A', 72), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Sha0 = "bab8a587079256678bb0a2ff5c5101bb18546c4e",
+                Sha1 = "41f9070504f9c81abfbb614daaec3b26a2f9237e",
+                Sha2_224 = "9e889c928ad2859c754a65f88d8587d66162c6097325e9802c0a1f7d",
+                Sha2_256 = "6a6d691ac9ba70955046757cd685b6257773ff3ad93f43d4d4812c5b106f4b5b",
+                Sha2_384 = "e071ad1c914fe5899f161933d4716e1c119dcab92119e685c9bcbd9ff4db5659661f1a42d0951ae483ec55fabf75f746",
+                Sha2_512 = "faeb0e620a475f4870710803ddcad8ed1d37060a4f08057e9c9d151737cfde171575280ba27583ddf183e28fa691e00e18aaccd4c48207e9740cd62169dba342",
+                Sha3_224 = "dbb19a46efbc8060b88951d2ec1510ef9c30837eea44c0201d8e9b4d",
+                Sha3_256 = "f57975638bcffdb4a85d3d33be1df18ae081e36f9d48daeae614608a8b91b2e9",
+                Sha3_384 = "0b8eeba6365c91d4ac242f69aa7b97db026a6b37c1f83cf80fb8d62dcff89a73b13a1d70b629be0af609dd75e80d0800",
+                Sha3_512 = "dbbb35fbed5f380b3c29bf4a42ad47a0f9d77ca8622f2a64b1ef0655a2bb978542bc579167647de0903e454dd45316c8c4878aade59e9f663df4d9327b333eef"
+            },
+
+            // Sha3_384 block size
+            new HashTestCase
+            {
+                Message = new string('A', 104), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Sha0 = "73e5f1b9261e1ffdc6736394a20e6b260fbf4b5a",
+                Sha1 = "c6be529a3b747d5e9efe6881f7ba93a62326406d",
+                Sha2_224 = "a79660bc0860b85e16d7597bab3d6392012dc504a94e02bf9e4bac83",
+                Sha2_256 = "7f9578a31905e95a16cc9d3e7b57dc3158a23dccf359a1f2cf09e73eb13e5cde",
+                Sha2_384 = "2b970c711f314ba7872df01a7479fb9045cb13ab6874997c7c400cb9254e32554dce3e728c2aa5df874647bf210b151f",
+                Sha2_512 = "1dcbbf2a964c34db99f5b2cae0d3fa75bf9dfca39dc3e55cfa525c6c0b31ff5a4aaca234423022651f2ef8f03d3d88daeacfa4425689f8b172ef4bb31c318bce",
+                Sha3_224 = "75f8ad4d50065a0e69f907cd286fb02ce6499c28bdcf56e1a913770c",
+                Sha3_256 = "7c03e4804713737bea06bd3ea10db9a95ac227ca31ff8956877e318eb5950a3d",
+                Sha3_384 = "9a7bd9e55c44e1c2dc3d38eb87b4cca1caa4994fb658f5f65922f582cb2d00033e5f044a34fe303f2996eda34990620d",
+                Sha3_512 = "c18333d72d4458d33694688978d0a6e55d0edfa89a157185c18b9ea4d05dbb28031896221d9ed040a0b72d01211e532cc5fed0ed05f78abd71199e876f4a1260"
+            },
+
+            // Sha2_384, Sha2_512 block size
+            new HashTestCase
+            {
+                Message = new string('A', 128), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Sha0 = "8724f1d3da01610cdd2b9989eb459063093614bc",
+                Sha1 = "2927490ade868795ecdd8febe05214cbd243ef35",
+                Sha2_224 = "5860c4ca2aab22f16d20ec03f65fb91d30c52949ce9a103a4a493eb1",
+                Sha2_256 = "b6ac3cc10386331c765f04f041c147d0f278f2aed8eaa021e2d0057fc6f6ff9e",
+                Sha2_384 = "ef54e6d1cf5ad6043eb20f682df1e28aab50b6745f061b8a16460ab8d928f26b041ded5e0ea673c5b03dbb5548e82c07",
+                Sha2_512 = "6486a74d95f54812a76071f6c6344ab6d34df3da685ec70dc78d9c5804b4ee3c449d9e68a6b52491f8275b838c2cd9102c3c223a620bbee2671edbff2611594e",
+                Sha3_224 = "b3be58ed0556c3e0002c778b3b4fa270137c8395d86442cdb6d38837",
+                Sha3_256 = "8e16409d3e50bfec26054694e0c2f3bd2b230bf5dc53c06c942a8f0167539f71",
+                Sha3_384 = "987e06809a34f1b484a4dd902b45e4c1491b37b63166375e008c41d1f2056c81850b50f4a2687c554686faba06c2bac3",
+                Sha3_512 = "279b35ca0f48480641c63aef88a1c3277e89f4656262d3c9c86ed1a93e32aeb63bbc4788e4f7e0963b465783b215cafb46adc3977771c77e27a9142b722b344c"
+            },
+
+            // Sha3_256 block size
+            new HashTestCase
+            {
+                Message = new string('A', 136), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Sha0 = "791f47e39f9761302a07fbe5187c7f426e70d1b0",
+                Sha1 = "72d993554078133b48aa7a276178c42966741ab1",
+                Sha2_224 = "b96cc58e51853937557990dc96d5c9a0aaa34773b81981eff287471d",
+                Sha2_256 = "788b59e5ad3f37e754019d21d603b904e1728af74de996ac18a4eee2e775214b",
+                Sha2_384 = "75abefd4b991db068a2e62ff0b8ffcd4c29fc56122d10c19e59072873ee4e73384eeb7340e980635c35a944e20491551",
+                Sha2_512 = "29c62127d7ecdf9012bf05d5785fbdc3197a1c2ee9d8523f5c926b399e4e6f35dee5b628b4a9605e8be24bbc4ca745255074175f60e499b9db5d11834aa7aa24",
+                Sha3_224 = "12ade5e996d3461eb33acf5b3ae52313899657366ef54c174eb320ea",
+                Sha3_256 = "79844415e23c145454710f8945be68d63311a9636e38258e400317794ee1b694",
+                Sha3_384 = "ffa5d188446981f680b28b69c0278e88d8ced7c60afe6e5146c0abbe06afe28b889fdad3b88f479161717c1eec5ad4fd",
+                Sha3_512 = "42ebb145cd3956fae06af3148e7f09e92d17fa6e92d9a031ac3e6e907d0757bfdff8d74ab5d6967665ea13b75f030ce650365cebadf504276f8a26acef49e45c"
+            },
+
+            // Sha3_224 block size
+            new HashTestCase
+            {
+                Message = new string('A', 144), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Sha0 = "9bb0452abaf3a9b04c2055a3007e8f35bd1fdd80",
+                Sha1 = "18a8078126bd0d28ed9fea4f146ba9be6b46de01",
+                Sha2_224 = "980341d945bd7322beb5752490fc3a7e4d7537b7c40e920ae803d3cb",
+                Sha2_256 = "f30d4c62ec55a9adca3df6e2c379e468791610c2785e91f006671915f77c1e1d",
+                Sha2_384 = "95131121bc61ac88694aa5610de52f8e62bf57876c6aa83370b36b1c50b139ca540141bdfe53c2e623248e2465ed4737",
+                Sha2_512 = "f78279de60acab161edc11f3eb93d0c84637b9095280c0f8403a13ecc10aad4d7c3fb03035539ec86e4659d5e7ab9675284130cce9a4fd7b3220c1de3b171dd4",
+                Sha3_224 = "4e37abac0b21530dafb49c1f093c7657b31a2146026d5839f7132b25",
+                Sha3_256 = "67f0d56245a7eeba7d9a446fc2020ae3a75ac19d408cbbbb7b71a101823b2b00",
+                Sha3_384 = "32babf0093531210a92b34a599cd5f83223663a1063d8e1a41e7d645d3483c360986f3cba325735033a9b33bac7fc2fe",
+                Sha3_512 = "a0ccd5aaec91692cd526529abfd80a9632ea3c0c72e15fafeb67f42b525a59041e13975021e187cd4f646b27bed4aff348657b52c9d7ec2eb1cd1b4b4e7925e3"
+            },
         };
     }
 

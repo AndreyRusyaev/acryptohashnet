@@ -13,7 +13,7 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
 
     private int lastBlockLength;
 
-    private BigInteger messageLength;
+    private BigInteger messageOffset;
 
     /// <summary>
     /// Block hash algorithm ctor.
@@ -43,7 +43,7 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     /// </summary>
     public override void Initialize()
     {
-        messageLength = 0;
+        messageOffset = 0;
         lastBlock.AsSpan().Clear();
         lastBlockLength = 0;
     }
@@ -52,7 +52,18 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     /// Processing block of bytes (size is @BlockSize).
     /// </summary>
     /// <param name="block">block of bytes</param>
-    protected abstract void ProcessBlock(ReadOnlySpan<byte> block);
+    protected virtual void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
+    {
+        ProcessBlock(block);
+    }
+
+    /// <summary>
+    /// Processing block of bytes (size is @BlockSize).
+    /// </summary>
+    /// <param name="block">block of bytes</param>
+    protected virtual void ProcessBlock(ReadOnlySpan<byte> block)
+    {
+    }
 
     /// <summary>
     /// Generate padding blocks for hash algorithm
@@ -77,6 +88,12 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         }
     }
 
+    protected virtual byte[] ProcessFinalBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
+    {
+        ProcessBlock(block);
+        return ProcessFinalBlock();
+    }
+
     protected abstract byte[] ProcessFinalBlock();
 
     /// <summary>
@@ -92,16 +109,16 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
             return;
         }
 
-        messageLength += cbSize;
-
         if (lastBlockLength > 0)
         {
             int lastBlockRemaining = BlockSize - lastBlockLength;
-            if (cbSize >= lastBlockRemaining)
+            if (cbSize > lastBlockRemaining)
             {
                 array.AsSpan(ibStart, lastBlockRemaining).CopyTo(lastBlock.AsSpan(lastBlockLength));
 
-                ProcessBlock(lastBlock);
+                messageOffset += BlockSize;
+                ProcessBlock(lastBlock, messageOffset);
+
                 ibStart += lastBlockRemaining;
                 cbSize -= lastBlockRemaining;
 
@@ -109,9 +126,11 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
             }
         }
 
-        while (cbSize >= BlockSize)
+        while (cbSize > BlockSize)
         {
-            ProcessBlock(array.AsSpan(ibStart, BlockSize));
+            messageOffset += BlockSize;
+            ProcessBlock(array.AsSpan(ibStart, BlockSize), messageOffset);
+
             ibStart += BlockSize;
             cbSize -= BlockSize;
         }
@@ -134,13 +153,15 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
             throw new InvalidOperationException("lastBlockLength > lastBlock.Length");
         }
 
-        var padding = GeneratePaddingBlocks(lastBlock.AsSpan(0, lastBlockLength), messageLength);
-        for (int ii = 0; ii < padding.Length; ii += BlockSize)
+        messageOffset += lastBlockLength;
+
+        var padding = GeneratePaddingBlocks(lastBlock.AsSpan(0, lastBlockLength), messageOffset);
+        for (int ii = 0; ii < padding.Length - BlockSize; ii += BlockSize)
         {
-            ProcessBlock(padding.AsSpan(ii, BlockSize));
+            ProcessBlock(padding.AsSpan(ii, BlockSize), messageOffset);
         }
 
-        return ProcessFinalBlock();
+        return ProcessFinalBlock(padding.AsSpan(padding.Length - BlockSize, BlockSize), messageOffset);
     }
 
     private byte[] GenerateOneZeroFillAnd8BytesMessageLengthLittleEndianPadding(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)

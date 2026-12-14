@@ -131,12 +131,14 @@ public sealed class MD2 : BlockHashAlgorithm
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        var padding = new byte[BlockSize];
+        // Padding is performed as follows: N-<padding-byte>, where padding-byte: (16 - messageLength % 16)
+        // Always performed, even if lastBlock has BlockSize.
+        var padding = new byte[(lastBlock.Length < BlockSize ? 1 : 2) * BlockSize];
 
         lastBlock.CopyTo(padding);
 
         byte paddingByte = (byte)(16 - (messageLength & 0xf));
-        for (int ii = lastBlock.Length; ii < BlockSize; ii++)
+        for (int ii = lastBlock.Length; ii < padding.Length; ii += 1)
         {
             padding[ii] = paddingByte;
         }

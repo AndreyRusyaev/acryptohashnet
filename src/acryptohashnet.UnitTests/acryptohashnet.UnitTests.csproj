@@ -17,4 +17,10 @@
         <ProjectReference Include="..\acryptohashnet\acryptohashnet.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <None Update="Blake/blake2-kat.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
 </Project>

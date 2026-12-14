@@ -40,7 +40,7 @@ public sealed class Keccak512 : BlockHashAlgorithm
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        var padding = new byte[BlockSize];
+        var padding = new byte[(lastBlock.Length < BlockSize ? 1 : 2) * BlockSize];
         lastBlock.CopyTo(padding);
 
         padding[lastBlock.Length] = 0x01;    // 0000 0001

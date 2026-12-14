@@ -141,7 +141,56 @@ internal class KeccakTestCases
                 Keccak256 = "ea652ab7a6215a341cc83c80388e9c383225d825bf6ef8e6a30c4c0a69f00598",
                 Keccak384 = "f5370e3fc6470242988e3af337191283f6ea4ae872346f07d595c183972667b296410dc679ac0332dedb15eee29a5596",
                 Keccak512 = "8b9173b5a0f443f655cb557b48d690e2159d35583bfc93b6deb89175dccbd39da0754dca75f6a241d05aa551ee26fde3780554e944ae974043e127630bb0f623",
-            }
+            },
+
+            // Keccak512 block size
+            new HashTestCase
+            {
+                Message = new string('A', 72), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Keccak224 = "f174eee78dce46ca4e4210ec95dbee20edc0a06ea1b1f643ff36f142",
+                Keccak256 = "86afc1a402bcab4f32b75a7bdd52788a2a2f54543d92af6e7fe69fe995ddf696",
+                Keccak384 = "bdc923713f4f5e2440446c89e5c862801c4257c953bb374ebd3a851e4078fdb222fac37848079520cd51ea26cb81cb8f",
+                Keccak512 = "6bdbf88e7942761619c90a01c9dcca5a96459d46397f1226ef99109ced2928e47d3f68eaed63d823c176f8483b46a9453243f5314ff84f27606c767ff31787a8",
+            },
+
+            // Keccak384 block size
+            new HashTestCase
+            {
+                Message = new string('A', 104), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Keccak224 = "655f27c068b44a0185b59665de98fa35efc59cd1e04dd48e9843f0d3",
+                Keccak256 = "86fc1896f51a60bd41636c1280df49299708e1d00dec0af3784e58728ef0157d",
+                Keccak384 = "1c03ecaba51f8ad78b6f387443976d0edcd60e5bc6e313c5a1e0d8732358dc4fb8522f08eb0019ffdadeb956a0bbd602",
+                Keccak512 = "8f492552239a2c2f364baaacde21c96f2841c3a602334c1e94cf4f4d3208070b377a3ec8958454164a0d8877edb8247033f73c0b2d126f978f29b3d5bc9db716",
+            },
+
+            new HashTestCase
+            {
+                Message = new string('A', 128), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Keccak224 = "7d62f5cd75f1f11884292efbd3b843623d349473bacdce6e822bdc26",
+                Keccak256 = "dc0e661d085ec4934fdacc96894a6d5d349aa687ba88673b681f6bbf1d7dff18",
+                Keccak384 = "58f2daa1218e910e826fb5810e7dc9afad62e1b4bc64592bd3f1e5c2782dac2390470a67dced013b0af867d129b3aeb2",
+                Keccak512 = "0ed2ba8ba24df6d2cac0744cf799da3d77ee1822af76dc1b0ac968021d8e3012af3ae145cfa1f42f83fa0661a5c024b13d499bf50e5666a59caa1067fb9e386d",
+            },
+
+            // Keccak256 block size
+            new HashTestCase
+            {
+                Message = new string('A', 136), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Keccak224 = "d9ed6d70e4f2d6c7285a42ec7e096ab37457d2551c6328c3ac0a54ce",
+                Keccak256 = "cfbaa33d0639debd26f425287642acd461b3064b2bae139ea5919adba46f40f1",
+                Keccak384 = "29330f655cb173e118beeac35cc89b7557d861be009505168211cd2a4636244e7ca748a6a09a441bbfebe5b04ca45f54",
+                Keccak512 = "2f1719f714b42f46febfb8aec79c9cb49fb70d166279ae9ed6f7061e9e2243565f68e4e021b634ff80ce069ae66aa54f7129eaf814dd81bfabdf273abb6fd012",
+            },
+
+            // Keccak224 block size
+            new HashTestCase
+            {
+                Message = new string('A', 144), // AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                Keccak224 = "975310be23eeafff791f2a54a959e73079c569b7fbbaebbb50c00533",
+                Keccak256 = "c8e0a6c295a41633308049603a8c6b7d8876a8c633c42e6e6e541730e6015385",
+                Keccak384 = "7997dfa82ffe574d5285cd3c8fab878d7a52719af51c7d9d0988347cf790fe36a4374a28be2bf8cd96cf10528c64959e",
+                Keccak512 = "8c9f66a70497fb77ba30d7598a50d8f3e379c5cb0f72c9dabe5d1cd18830f5bf52867bb7ea517843199cf680b511e25e6edde2421599f2befe0155c8871b571f"
+            },
         };
     }
 
