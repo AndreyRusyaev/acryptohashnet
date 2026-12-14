@@ -41,34 +41,34 @@ internal static class BlakeFunctions
     */
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void G_64(Span<ulong> v, int a, int b, int c, int d, ulong x, ulong y)
+    public static void G_64(ref ulong a, ref ulong b, ref ulong c, ref ulong d, ulong x, ulong y)
     {
-        v[a] += v[b] + x;
-        v[d] = BitOperations.RotateRight(v[d] ^ v[a], 32);
+        a += b + x;
+        d = BitOperations.RotateRight(d ^ a, 32);
 
-        v[c] += v[d];
-        v[b] = BitOperations.RotateRight(v[b] ^ v[c], 24);
+        c += d;
+        b = BitOperations.RotateRight(b ^ c, 24);
 
-        v[a] += v[b] + y;
-        v[d] = BitOperations.RotateRight(v[d] ^ v[a], 16);
+        a += b + y;
+        d = BitOperations.RotateRight(d ^ a, 16);
 
-        v[c] += v[d];
-        v[b] = BitOperations.RotateRight(v[b] ^ v[c], 63);
+        c += d;
+        b = BitOperations.RotateRight(b ^ c, 63);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void G_32(Span<uint> v, int a, int b, int c, int d, uint x, uint y)
+    public static void G_32(ref uint a, ref uint b, ref uint c, ref uint d, uint x, uint y)
     {
-        v[a] += v[b] + x;
-        v[d] = BitOperations.RotateRight(v[d] ^ v[a], 16);
+        a += b + x;
+        d = BitOperations.RotateRight(d ^ a, 16);
 
-        v[c] += v[d];
-        v[b] = BitOperations.RotateRight(v[b] ^ v[c], 12);
+        c += d;
+        b = BitOperations.RotateRight(b ^ c, 12);
 
-        v[a] += v[b] + y;
-        v[d] = BitOperations.RotateRight(v[d] ^ v[a], 8);
+        a += b + y;
+        d = BitOperations.RotateRight(d ^ a, 8);
 
-        v[c] += v[d];
-        v[b] = BitOperations.RotateRight(v[b] ^ v[c], 7);
+        c += d;
+        b = BitOperations.RotateRight(b ^ c, 7);
     }
 }
