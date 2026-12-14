@@ -66,6 +66,18 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
+    public void HashAlgorithmComputeHashReturnsExpectedSize(BlockHashAlgorithm hashAlgorithm)
+    {
+        var input = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
+
+        var hash = hashAlgorithm.ComputeHash(input);
+
+        Assert.That(0, Is.EqualTo(hashAlgorithm.HashSize % 8));
+        Assert.That(hash.Length, Is.EqualTo(hashAlgorithm.HashSize / 8));
+    }
+
+    [Test]
+    [TestCaseSource(nameof(HashAlgorithms))]
     public void HashAlgorithmCanBeReused(BlockHashAlgorithm hashAlgorithm)
     {
         var input = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");

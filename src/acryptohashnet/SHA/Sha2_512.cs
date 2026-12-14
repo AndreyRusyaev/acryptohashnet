@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace acryptohashnet;
@@ -46,7 +47,7 @@ public sealed class Sha2_512 : BlockHashAlgorithm
 
     private readonly ulong[] buffer = new ulong[80];
 
-    public Sha2_512() : base(128, PaddingType.OneZeroFillAnd16BytesMessageLengthBigEndian)
+    public Sha2_512() : base(128, 64, PaddingType.OneZeroFillAnd16BytesMessageLengthBigEndian)
     {
     }
 
@@ -56,7 +57,7 @@ public sealed class Sha2_512 : BlockHashAlgorithm
         state.Initialize();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         BigEndian.Copy(block, buffer.AsSpan(0, 16));
 
@@ -135,9 +136,9 @@ public sealed class Sha2_512 : BlockHashAlgorithm
         state.H += h;
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return state.ToByteArray();
+        state.CopyTo(destination);
     }
 
     private sealed class HashState
@@ -170,20 +171,16 @@ public sealed class Sha2_512 : BlockHashAlgorithm
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public byte[] ToByteArray()
+        public void CopyTo(Span<byte> result)
         {
-            var result = new byte[64];
-
             BigEndian.Copy(A, result);
-            BigEndian.Copy(B, result.AsSpan(8));
-            BigEndian.Copy(C, result.AsSpan(16));
-            BigEndian.Copy(D, result.AsSpan(24));
-            BigEndian.Copy(E, result.AsSpan(32));
-            BigEndian.Copy(F, result.AsSpan(40));
-            BigEndian.Copy(G, result.AsSpan(48));
-            BigEndian.Copy(H, result.AsSpan(56));
-
-            return result;
+            BigEndian.Copy(B, result.Slice(8, 8));
+            BigEndian.Copy(C, result.Slice(16, 8));
+            BigEndian.Copy(D, result.Slice(24, 8));
+            BigEndian.Copy(E, result.Slice(32, 8));
+            BigEndian.Copy(F, result.Slice(40, 8));
+            BigEndian.Copy(G, result.Slice(48, 8));
+            BigEndian.Copy(H, result.Slice(56, 8));
         }
     }
 }

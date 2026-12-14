@@ -1,17 +1,23 @@
-v3.2.0
+v4.0.0
 
 features:
 * .Net 10.0 included in NuGet package now.
 * Updated System.Memory to 4.6.3 for netstandard2.0.
+* New acryptohashnet.SpeedTest tool added for easy benchmarking.
+* Blake2 algorithms family implemented (Blake2s 256-bit, Blake2b 512-bit).
 
 bugfix:
 * FIX #18: Correct Tiger, Haval, Snefru boundary padding.
 * Fix message length calculations for maximum allowed message sizes.
 * Fix incorrect MD2 result on reused instances.
+* Fix incorrect HashSize value for some algorithms and introduce hardening on that in BlockHashAlgorithm.ctor.
 
 Breaking changes:
 
-* MD2.checkSum field no longer public
+* MD2.checkSum field no longer public.
+* BlockHashAlgorithm.ProcessBlock(ReadOnlySpan<byte>) replaced with BlockHashAlgorithm.ProcessBlock(ReadOnlySpan<byte>, BigInteger).
+* BlockHashAlgorithm.ProcessFinalBlock(ReadOnlySpan<byte>, BigInteger) now returns void; implementations provide the digest via WriteDigest(Span<byte>).
+* New BlockHashAlgorithm.ctor overload with hashSizeInBytes added.
 
 v3.1.0
 

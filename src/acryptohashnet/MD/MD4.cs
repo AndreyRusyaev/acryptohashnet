@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace acryptohashnet;
@@ -20,9 +21,8 @@ public sealed class MD4 : BlockHashAlgorithm
 
     private readonly uint[] buffer = new uint[16];
 
-    public MD4() : base(64, PaddingType.OneZeroFillAnd8BytesMessageLengthLittleEndian)
+    public MD4() : base(64, 16, PaddingType.OneZeroFillAnd8BytesMessageLengthLittleEndian)
     {
-        HashSizeValue = 128;
     }
 
     public override void Initialize()
@@ -31,7 +31,7 @@ public sealed class MD4 : BlockHashAlgorithm
         state.Initialize();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         // Fill buffer for transformations
         LittleEndian.Copy(block, buffer);
@@ -97,11 +97,10 @@ public sealed class MD4 : BlockHashAlgorithm
         state.D += d;
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return state.ToByteArray();
+        state.CopyTo(destination);
     }
-
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint F(uint x, uint y, uint z) => (x & y) | (~x & z);
@@ -134,16 +133,12 @@ public sealed class MD4 : BlockHashAlgorithm
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public byte[] ToByteArray()
+        public void CopyTo(Span<byte> result)
         {
-            var result = new byte[16];
-
             LittleEndian.Copy(A, result);
-            LittleEndian.Copy(B, result.AsSpan(4));
-            LittleEndian.Copy(C, result.AsSpan(8));
-            LittleEndian.Copy(D, result.AsSpan(12));
-
-            return result;
+            LittleEndian.Copy(B, result.Slice(4, 4));
+            LittleEndian.Copy(C, result.Slice(8, 4));
+            LittleEndian.Copy(D, result.Slice(12, 4));
         }
     }
 }

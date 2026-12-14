@@ -963,8 +963,8 @@ public abstract class SnefruBase : BlockHashAlgorithm
 
     private readonly uint[] state;
 
-    public SnefruBase(SnefruOutputSize snefruOutputSize)
-        : base(GetBlockSize(snefruOutputSize))
+    public SnefruBase(SnefruOutputSize snefruOutputSize, int hashSizeInBytes)
+        : base(GetBlockSize(snefruOutputSize), hashSizeInBytes)
     {
         int outputSize;
         switch (snefruOutputSize)
@@ -989,7 +989,7 @@ public abstract class SnefruBase : BlockHashAlgorithm
         InitializeState();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         state.AsSpan().CopyTo(buffer);
 
@@ -1042,9 +1042,9 @@ public abstract class SnefruBase : BlockHashAlgorithm
         return padding;
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return BigEndian.ToByteArray(state);
+        BigEndian.Copy(state, destination);
     }
 
     private static int GetBlockSize(SnefruOutputSize snefruOutputSize)

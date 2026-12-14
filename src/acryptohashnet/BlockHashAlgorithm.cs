@@ -15,16 +15,41 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
 
     private BigInteger messageOffset;
 
+    public BlockHashAlgorithm(int blockSizeInBytes, PaddingType paddingType = PaddingType.Custom)
+        : this(blockSizeInBytes, blockSizeInBytes, paddingType)
+    {
+    }
+
     /// <summary>
     /// Block hash algorithm ctor.
     /// </summary>
-    /// <param name="blockSize">size of the block for algorithm in bytes</param>
-    public BlockHashAlgorithm(int blockSize, PaddingType paddingType = PaddingType.Custom)
+    /// <param name="blockSizeInBytes">size of the block for algorithm in bytes</param>
+    public BlockHashAlgorithm(int blockSizeInBytes, int hashSizeInBytes, PaddingType paddingType = PaddingType.Custom)
     {
-        BlockSize = blockSize;
-        PaddingType = paddingType;
+        if (blockSizeInBytes <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(blockSizeInBytes), blockSizeInBytes, "Block size must be greater than zero.");
+        }
 
-        HashSizeValue = blockSize << 3; // * 8
+        if (blockSizeInBytes > int.MaxValue >> 3)
+        {
+            throw new ArgumentOutOfRangeException(nameof(blockSizeInBytes), blockSizeInBytes, $"Block size must not exceed {int.MaxValue >> 3} bytes to fit the hash size in an Int32.");
+        }
+
+        if (hashSizeInBytes <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(hashSizeInBytes), hashSizeInBytes, "Hash size must be greater than zero.");
+        }
+
+        if (hashSizeInBytes > int.MaxValue >> 3)
+        {
+            throw new ArgumentOutOfRangeException(nameof(hashSizeInBytes), hashSizeInBytes, $"Hash size must not exceed {int.MaxValue >> 3} bytes to fit the hash size in an Int32.");
+        }
+
+        BlockSize = blockSizeInBytes;
+        PaddingType = paddingType;
+        HashSizeValue = hashSizeInBytes << 3;
+
         lastBlock = new byte[BlockSize];
     }
 
@@ -52,18 +77,8 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     /// Processing block of bytes (size is @BlockSize).
     /// </summary>
     /// <param name="block">block of bytes</param>
-    protected virtual void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
-    {
-        ProcessBlock(block);
-    }
-
-    /// <summary>
-    /// Processing block of bytes (size is @BlockSize).
-    /// </summary>
-    /// <param name="block">block of bytes</param>
-    protected virtual void ProcessBlock(ReadOnlySpan<byte> block)
-    {
-    }
+    /// <param name="messageOffset">Processed message offset</param>
+    protected abstract void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset);
 
     /// <summary>
     /// Generate padding blocks for hash algorithm
@@ -88,13 +103,21 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         }
     }
 
-    protected virtual byte[] ProcessFinalBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
+    /// <summary>
+    /// Processing final block.
+    /// </summary>
+    /// <param name="lastBlock">last block to process</param>
+    /// <param name="messageLength">message length in bytes</param>
+    protected virtual void ProcessFinalBlock(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        ProcessBlock(block);
-        return ProcessFinalBlock();
+        ProcessBlock(lastBlock, messageLength);
     }
 
-    protected abstract byte[] ProcessFinalBlock();
+    /// <summary>
+    /// Writes the finalized message digest into destination.
+    /// </summary>
+    /// <param name="destination">Destination span.</param>
+    protected abstract void WriteDigest(Span<byte> destination);
 
     /// <summary>
     /// Main hash procedure.
@@ -142,10 +165,6 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         }
     }
 
-    /// <summary>
-    /// Hash final block.
-    /// </summary>
-    /// <returns>hash value</returns>
     protected sealed override byte[] HashFinal()
     {
         if (lastBlockLength > lastBlock.Length)
@@ -156,12 +175,22 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
         messageOffset += lastBlockLength;
 
         var padding = GeneratePaddingBlocks(lastBlock.AsSpan(0, lastBlockLength), messageOffset);
+        if (padding is null || padding.Length < BlockSize || padding.Length % BlockSize != 0)
+        {
+            throw new InvalidOperationException(
+                $"{GetType().Name}.{nameof(GeneratePaddingBlocks)} must return a multiple of BlockSize ({BlockSize}) bytes.");
+        }
+
         for (int ii = 0; ii < padding.Length - BlockSize; ii += BlockSize)
         {
             ProcessBlock(padding.AsSpan(ii, BlockSize), messageOffset);
         }
 
-        return ProcessFinalBlock(padding.AsSpan(padding.Length - BlockSize, BlockSize), messageOffset);
+        ProcessFinalBlock(padding.AsSpan(padding.Length - BlockSize, BlockSize), messageOffset);
+
+        var digest = new byte[HashSizeValue >> 3];
+        WriteDigest(digest);
+        return digest;
     }
 
     private byte[] GenerateOneZeroFillAnd8BytesMessageLengthLittleEndianPadding(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)

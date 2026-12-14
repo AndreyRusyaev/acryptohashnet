@@ -48,9 +48,8 @@ public sealed class Blake2b : BlockHashAlgorithm
 
     private readonly ulong[] buffer = new ulong[16];
 
-    public Blake2b() : base(Blake2bBlockSize)
+    public Blake2b() : base(Blake2bBlockSize, 64)
     {
-        HashSizeValue = 512;
         Initialize();
     }
 
@@ -68,15 +67,14 @@ public sealed class Blake2b : BlockHashAlgorithm
         Compress(block, messageOffset, false);
     }
 
-    protected override byte[] ProcessFinalBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
+    protected override void ProcessFinalBlock(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        Compress(block, messageOffset, true);
-        return ProcessFinalBlock();
+        Compress(lastBlock, messageLength, true);
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return LittleEndian.ToByteArray(state);
+        LittleEndian.Copy(state, destination);
     }
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
