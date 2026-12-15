@@ -305,7 +305,7 @@ internal class HashAlgorithmTests
             builder.Append("abcdefghijklmnopqrstuvwxyz");
 
             var messageBlocks = builder.Length / hashAlgorithm.BlockSize;
-            if (messageBlocks == blocksRequired)
+            if (messageBlocks >= blocksRequired)
             {
                 break;
             }

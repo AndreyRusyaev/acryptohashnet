@@ -5,7 +5,7 @@
 /// </summary>
 public sealed class Snefru : SnefruBase
 {
-    public Snefru() : base(SnefruOutputSize.Output4, 16)
+    public Snefru() : base(SnefruOutputSize.Output4)
     {
     }
 }

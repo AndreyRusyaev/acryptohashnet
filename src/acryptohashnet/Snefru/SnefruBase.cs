@@ -963,8 +963,8 @@ public abstract class SnefruBase : BlockHashAlgorithm
 
     private readonly uint[] state;
 
-    public SnefruBase(SnefruOutputSize snefruOutputSize, int hashSizeInBytes)
-        : base(GetBlockSize(snefruOutputSize), hashSizeInBytes)
+    public SnefruBase(SnefruOutputSize snefruOutputSize)
+        : base(GetBlockSize(snefruOutputSize), GetHashSize(snefruOutputSize))
     {
         int outputSize;
         switch (snefruOutputSize)
@@ -1063,6 +1063,19 @@ public abstract class SnefruBase : BlockHashAlgorithm
         }
 
         return 64 - (outputSize << 2);
+    }
+
+    private static int GetHashSize(SnefruOutputSize snefruOutputSize)
+    {
+        switch (snefruOutputSize)
+        {
+            case SnefruOutputSize.Output4:
+                return 16;
+            case SnefruOutputSize.Output8:
+                return 32;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(snefruOutputSize));
+        }
     }
 
     private void InitializeState()

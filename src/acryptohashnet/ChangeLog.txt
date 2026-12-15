@@ -4,7 +4,7 @@ features:
 * .Net 10.0 included in NuGet package now.
 * Updated System.Memory to 4.6.3 for netstandard2.0.
 * New acryptohashnet.SpeedTest tool added for easy benchmarking.
-* Blake2 algorithms family implemented (Blake2s 256-bit, Blake2b 512-bit).
+* BLAKE2 algorithms implemented (Blake2s 256-bit, Blake2b 512-bit).
 
 bugfix:
 * FIX #18: Correct Tiger, Haval, Snefru boundary padding.

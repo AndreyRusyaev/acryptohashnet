@@ -2,7 +2,7 @@
 
 public sealed class Snefru256 : SnefruBase
 {
-    public Snefru256() : base(SnefruOutputSize.Output8, 32)
+    public Snefru256() : base(SnefruOutputSize.Output8)
     {
     }
 }

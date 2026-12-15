@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Numerics;
 using System.Security.Cryptography;
 
@@ -15,6 +16,11 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
 
     private BigInteger messageOffset;
 
+    /// <summary>
+    /// Block hash algorithm ctor.
+    /// </summary>
+    /// <param name="blockSizeInBytes">size of the block for algorithm in bytes</param>
+    /// <param name="paddingType">padding type of algorithm. Default: <see cref="PaddingType.Custom"/></param>
     public BlockHashAlgorithm(int blockSizeInBytes, PaddingType paddingType = PaddingType.Custom)
         : this(blockSizeInBytes, blockSizeInBytes, paddingType)
     {
@@ -24,6 +30,8 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
     /// Block hash algorithm ctor.
     /// </summary>
     /// <param name="blockSizeInBytes">size of the block for algorithm in bytes</param>
+    /// <param name="hashSizeInBytes">hash size for algorithm in bytes</param>
+    /// <param name="paddingType">padding type of algorithm. Default: <see cref="PaddingType.Custom"/></param>
     public BlockHashAlgorithm(int blockSizeInBytes, int hashSizeInBytes, PaddingType paddingType = PaddingType.Custom)
     {
         if (blockSizeInBytes <= 0)
@@ -167,10 +175,7 @@ public abstract class BlockHashAlgorithm : HashAlgorithm
 
     protected sealed override byte[] HashFinal()
     {
-        if (lastBlockLength > lastBlock.Length)
-        {
-            throw new InvalidOperationException("lastBlockLength > lastBlock.Length");
-        }
+        Debug.Assert(lastBlockLength <= lastBlock.Length, "lastBlockLength <= lastBlock.Length");
 
         messageOffset += lastBlockLength;
 

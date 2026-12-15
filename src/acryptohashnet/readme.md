@@ -17,7 +17,8 @@ A pure C# implementation of cryptographic hash functions for .Net Standard 2.0 c
 * RIPEMD family: RIPEMD128, RIPEMD160,
 * Haval family: Haval128, Haval160, Haval192, Haval224, Haval256,
 * Snefru, Snefru256,
-* Tiger and Tiger2 (192 bits output)
+* Tiger and Tiger2 (192 bits output),
+* BLAKE family: Blake2b, Blake2s
 
 # Usage examples
 

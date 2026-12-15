@@ -14,7 +14,7 @@ public sealed class Blake2b : BlockHashAlgorithm
 {
     private const int Blake2bBlockSize = 128;
 
-    /* 
+    /*
     IV[i] = floor(2**w * frac(sqrt(prime(i+1)))), where prime(i)
           is the i:th prime number ( 2, 3, 5, 7, 11, 13, 17, 19 )
           and sqrt(x) is the square root of x.
