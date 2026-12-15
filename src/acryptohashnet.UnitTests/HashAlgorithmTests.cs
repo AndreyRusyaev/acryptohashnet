@@ -1,18 +1,16 @@
 ﻿using NUnit.Framework;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace acryptohashnet.UnitTests;
 
 internal class HashAlgorithmTests
 {
-    public static IEnumerable<HashAlgorithm> HashAlgorithms
+    public static IEnumerable<BlockHashAlgorithm> HashAlgorithms
     {
         get
         {
-            return new HashAlgorithm[]
-            {
+            return [
                 new Haval128(HavalPassCount.Pass3),
                 new Haval128(HavalPassCount.Pass4),
                 new Haval128(HavalPassCount.Pass5),
@@ -49,18 +47,38 @@ internal class HashAlgorithmTests
                 new Sha3_384(),
                 new Sha3_512(),
 
+                new Keccak224(),
+                new Keccak256(),
+                new Keccak384(),
+                new Keccak512(),
+
                 new Snefru(),
                 new Snefru256(),
 
                 new Tiger(),
-                new Tiger2()
-            };
+                new Tiger2(),
+
+                new Blake2b(),
+                new Blake2s()
+            ];
         }
     }
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void HashAlgorithmCanBeReused(HashAlgorithm hashAlgorithm)
+    public void HashAlgorithmComputeHashReturnsExpectedSize(BlockHashAlgorithm hashAlgorithm)
+    {
+        var input = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
+
+        var hash = hashAlgorithm.ComputeHash(input);
+
+        Assert.That(0, Is.EqualTo(hashAlgorithm.HashSize % 8));
+        Assert.That(hash.Length, Is.EqualTo(hashAlgorithm.HashSize / 8));
+    }
+
+    [Test]
+    [TestCaseSource(nameof(HashAlgorithms))]
+    public void HashAlgorithmCanBeReused(BlockHashAlgorithm hashAlgorithm)
     {
         var input = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
 
@@ -72,7 +90,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformByTwoBlocksShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformByTwoBlocksShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         var binaryMessage = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
         var expected =
@@ -92,7 +110,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformByTwoBlocksAndEmptyFinalBlockShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformByTwoBlocksAndEmptyFinalBlockShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         var binaryMessage = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
         var expected =
@@ -113,7 +131,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformByBytesShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformByBytesShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         var binaryMessage = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
         var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
@@ -134,7 +152,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformOnlyFinalBlockShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformOnlyFinalBlockShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         var binaryMessage = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
         var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
@@ -150,7 +168,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformEmptyFinalBlockShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformEmptyFinalBlockShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         var binaryMessage = Encoding.UTF8.GetBytes("abcdefghijklmnopqrstuvwxyz");
         var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
@@ -166,7 +184,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformByBlockSizeOffByOneMinusBlockShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformByBlockSizeOffByOneMinusBlockShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         string message = GenerateMessageWithAtLeastBlocks(hashAlgorithm, 3);
 
@@ -174,7 +192,7 @@ internal class HashAlgorithmTests
         var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
 
         hashAlgorithm.Initialize();
-        var blockSize = hashAlgorithm.HashSize / 8 - 1;
+        var blockSize = hashAlgorithm.BlockSize - 1;
         var remainingBytes = binaryMessage.Length % blockSize;
         for (int ii = 0; ii < binaryMessage.Length - remainingBytes; ii += blockSize)
         {
@@ -189,7 +207,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformByExactlyByBlockSizeBlockShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformByExactlyByBlockSizeBlockShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         string message = GenerateMessageWithAtLeastBlocks(hashAlgorithm, 3);
 
@@ -197,7 +215,7 @@ internal class HashAlgorithmTests
         var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
 
         hashAlgorithm.Initialize();
-        var blockSize = hashAlgorithm.HashSize / 8;
+        var blockSize = hashAlgorithm.BlockSize;
         var remainingBytes = binaryMessage.Length % blockSize;
         for (int ii = 0; ii < binaryMessage.Length - remainingBytes; ii += blockSize)
         {
@@ -212,7 +230,7 @@ internal class HashAlgorithmTests
 
     [Test]
     [TestCaseSource(nameof(HashAlgorithms))]
-    public void TransformByBlockSizeOffByOnePlusBlockShouldHaveSameResult(HashAlgorithm hashAlgorithm)
+    public void TransformByBlockSizeOffByOnePlusBlockShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
     {
         string message = GenerateMessageWithAtLeastBlocks(hashAlgorithm, 3);
 
@@ -220,7 +238,7 @@ internal class HashAlgorithmTests
         var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
 
         hashAlgorithm.Initialize();
-        var blockSize = hashAlgorithm.HashSize / 8 + 1;
+        var blockSize = hashAlgorithm.BlockSize + 1;
         var remainingBytes = binaryMessage.Length % blockSize;
         for (int ii = 0; ii < binaryMessage.Length - remainingBytes; ii += blockSize)
         {
@@ -233,14 +251,78 @@ internal class HashAlgorithmTests
             Is.EqualTo(expected));
     }
 
-    private static string GenerateMessageWithAtLeastBlocks(HashAlgorithm hashAlgorithm, int minimumBlocksRequired)
+    [Test]
+    [TestCaseSource(nameof(HashAlgorithms))]
+    public void TransformByExactBlockSizesShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
+    {
+        string message = GenerateMessageWithExactBlocks(hashAlgorithm, 3);
+
+        var binaryMessage = Encoding.UTF8.GetBytes(message);
+        var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
+
+        hashAlgorithm.Initialize();
+        var blockSize = hashAlgorithm.BlockSize;
+        var remainingBytes = binaryMessage.Length % blockSize;
+        for (int ii = 0; ii < binaryMessage.Length - remainingBytes; ii += blockSize)
+        {
+            hashAlgorithm.TransformBlock(binaryMessage, ii, blockSize, null, 0);
+        }
+        hashAlgorithm.TransformFinalBlock(binaryMessage, binaryMessage.Length - remainingBytes, remainingBytes);
+
+        Assert.That(
+            hashAlgorithm.Hash?.ToHexString(),
+            Is.EqualTo(expected));
+    }
+
+    [Test]
+    [TestCaseSource(nameof(HashAlgorithms))]
+    public void TransformByHalfBlockSizesShouldHaveSameResult(BlockHashAlgorithm hashAlgorithm)
+    {
+        string message = GenerateMessageWithExactBlocks(hashAlgorithm, 3);
+
+        var binaryMessage = Encoding.UTF8.GetBytes(message);
+        var expected = hashAlgorithm.ComputeHash(binaryMessage).ToHexString();
+
+        hashAlgorithm.Initialize();
+        var blockSize = hashAlgorithm.BlockSize / 2;
+        var remainingBytes = binaryMessage.Length % blockSize;
+        for (int ii = 0; ii < binaryMessage.Length - remainingBytes; ii += blockSize)
+        {
+            hashAlgorithm.TransformBlock(binaryMessage, ii, blockSize, null, 0);
+        }
+        hashAlgorithm.TransformFinalBlock(binaryMessage, binaryMessage.Length - remainingBytes, remainingBytes);
+
+        Assert.That(
+            hashAlgorithm.Hash?.ToHexString(),
+            Is.EqualTo(expected));
+    }
+
+    private static string GenerateMessageWithExactBlocks(BlockHashAlgorithm hashAlgorithm, int blocksRequired)
     {
         StringBuilder builder = new StringBuilder();
         while (true)
         {
             builder.Append("abcdefghijklmnopqrstuvwxyz");
 
-            var messageBlocks = (builder.Length << 3) / hashAlgorithm.HashSize;
+            var messageBlocks = builder.Length / hashAlgorithm.BlockSize;
+            if (messageBlocks >= blocksRequired)
+            {
+                break;
+            }
+        }
+
+        builder.Length = blocksRequired * hashAlgorithm.BlockSize;
+        return builder.ToString();
+    }
+
+    private static string GenerateMessageWithAtLeastBlocks(BlockHashAlgorithm hashAlgorithm, int minimumBlocksRequired)
+    {
+        StringBuilder builder = new StringBuilder();
+        while (true)
+        {
+            builder.Append("abcdefghijklmnopqrstuvwxyz");
+
+            var messageBlocks = builder.Length / hashAlgorithm.BlockSize;
             if (messageBlocks > minimumBlocksRequired)
             {
                 break;

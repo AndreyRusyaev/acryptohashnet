@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace acryptohashnet;
 
@@ -545,9 +547,8 @@ public abstract class TigerBase : BlockHashAlgorithm
 
     private readonly ulong[] buffer = new ulong[8];
 
-    protected TigerBase(PaddingType paddingTypes = PaddingType.Custom) : base(64, paddingTypes)
+    protected TigerBase(PaddingType paddingTypes = PaddingType.Custom) : base(64, 24, paddingTypes)
     {
-        HashSizeValue = 192;
     }
 
     public override void Initialize()
@@ -556,7 +557,7 @@ public abstract class TigerBase : BlockHashAlgorithm
         state.Initialize();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         LittleEndian.Copy(block, buffer);
 
@@ -694,9 +695,9 @@ public abstract class TigerBase : BlockHashAlgorithm
         state.C = c + state.C;
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return state.ToByteArray();
+        state.CopyTo(destination);
     }
 
     private sealed class HashState
@@ -717,15 +718,12 @@ public abstract class TigerBase : BlockHashAlgorithm
             C = 0xf096a5b4c3b2e187;
         }
 
-        public byte[] ToByteArray()
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void CopyTo(Span<byte> result)
         {
-            var result = new byte[24];
-
             LittleEndian.Copy(A, result);
-            LittleEndian.Copy(B, result.AsSpan(8));
-            LittleEndian.Copy(C, result.AsSpan(16));
-
-            return result;
+            LittleEndian.Copy(B, result.Slice(8, 8));
+            LittleEndian.Copy(C, result.Slice(16, 8));
         }
     }
 }

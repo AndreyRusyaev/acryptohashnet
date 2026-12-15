@@ -12,9 +12,8 @@ public sealed class Keccak256 : BlockHashAlgorithm
 {
     private readonly ulong[] state = new ulong[25];
 
-    public Keccak256() : base(136)
+    public Keccak256() : base(136, 32)
     {
-        HashSizeValue = 256;
     }
 
     public override void Initialize()
@@ -23,7 +22,7 @@ public sealed class Keccak256 : BlockHashAlgorithm
         state.AsSpan().Clear();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         for (int ii = 0; ii < BlockSize / 8; ii += 1)
         {
@@ -33,14 +32,14 @@ public sealed class Keccak256 : BlockHashAlgorithm
         Keccak.Permute(state);
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return LittleEndian.ToByteArray(state.AsSpan(0, 4));
+        LittleEndian.Copy(state.AsSpan(0, 4), destination);
     }
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        var padding = new byte[BlockSize];
+        var padding = new byte[(lastBlock.Length < BlockSize ? 1 : 2) * BlockSize];
         lastBlock.CopyTo(padding);
 
         padding[lastBlock.Length] = 0x01;    // 0000 0001

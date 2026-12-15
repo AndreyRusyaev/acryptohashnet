@@ -63,15 +63,13 @@ public abstract class HavalBase : BlockHashAlgorithm
     private readonly uint[] buffer = new uint[160];
 
     public HavalBase(HavalHashSize havalHashSize, HavalPassCount havalPassCount)
-        : base(128)
+        : base(128, (int)havalHashSize >> 3)
     {
         this.havalHashSize = havalHashSize;
         this.havalPassCount = havalPassCount;
 
         uint hashSize = (uint)havalHashSize;
         uint passCount = (uint)havalPassCount;
-
-        HashSizeValue = (int)havalHashSize;
 
         signature[0] = (byte)(
                   ((hashSize & 0x3) << 6)
@@ -86,7 +84,7 @@ public abstract class HavalBase : BlockHashAlgorithm
         state.Initialize();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         LittleEndian.Copy(block, buffer.AsSpan(0, BlockSize));
 
@@ -107,6 +105,12 @@ public abstract class HavalBase : BlockHashAlgorithm
                 ProcessBlock5Pass();
                 break;
         }
+    }
+
+    protected override void ProcessFinalBlock(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
+    {
+        base.ProcessFinalBlock(lastBlock, messageLength);
+        state.Tailor(havalHashSize);
     }
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
@@ -133,9 +137,9 @@ public abstract class HavalBase : BlockHashAlgorithm
         return padding;
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return state.ToByteArray(havalHashSize);
+        state.CopyTo(destination, havalHashSize);
     }
 
     private void ProcessBlock3Pass()
@@ -759,40 +763,93 @@ public abstract class HavalBase : BlockHashAlgorithm
             T7 = 0xec4e6c89;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public byte[] ToByteArray(HavalHashSize havalHashSize)
+        public void Tailor(HavalHashSize havalHashSize)
         {
             switch (havalHashSize)
             {
                 case HavalHashSize.HashSize128:
-                    return TailorResult128();
+                    TailorResult128();
+                    break;
                 case HavalHashSize.HashSize160:
-                    return TailorResult160();
+                    TailorResult160();
+                    break;
                 case HavalHashSize.HashSize192:
-                    return TailorResult192();
+                    TailorResult192();
+                    break;
                 case HavalHashSize.HashSize224:
-                    return TailorResult224();
+                    TailorResult224();
+                    break;
                 case HavalHashSize.HashSize256:
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(havalHashSize));
             }
-
-            byte[] result = new byte[32];
-            LittleEndian.Copy(T0, result.AsSpan(0, 4));
-            LittleEndian.Copy(T1, result.AsSpan(4, 4));
-            LittleEndian.Copy(T2, result.AsSpan(8, 4));
-            LittleEndian.Copy(T3, result.AsSpan(12, 4));
-            LittleEndian.Copy(T4, result.AsSpan(16, 4));
-            LittleEndian.Copy(T5, result.AsSpan(20, 4));
-            LittleEndian.Copy(T6, result.AsSpan(24, 4));
-            LittleEndian.Copy(T7, result.AsSpan(28, 4));
-
-            return result;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private byte[] TailorResult128()
+        public void CopyTo(Span<byte> result, HavalHashSize havalHashSize)
+        {
+            switch (havalHashSize)
+            {
+                case HavalHashSize.HashSize128:
+                    {
+                        LittleEndian.Copy(T0, result.Slice(0, 4));
+                        LittleEndian.Copy(T1, result.Slice(4, 4));
+                        LittleEndian.Copy(T2, result.Slice(8, 4));
+                        LittleEndian.Copy(T3, result.Slice(12, 4));
+                        break;
+                    }
+
+                case HavalHashSize.HashSize160:
+                    {
+                        LittleEndian.Copy(T0, result.Slice(0, 4));
+                        LittleEndian.Copy(T1, result.Slice(4, 4));
+                        LittleEndian.Copy(T2, result.Slice(8, 4));
+                        LittleEndian.Copy(T3, result.Slice(12, 4));
+                        LittleEndian.Copy(T4, result.Slice(16, 4));
+                        break;
+                    }
+                case HavalHashSize.HashSize192:
+                    {
+                        LittleEndian.Copy(T0, result.Slice(0, 4));
+                        LittleEndian.Copy(T1, result.Slice(4, 4));
+                        LittleEndian.Copy(T2, result.Slice(8, 4));
+                        LittleEndian.Copy(T3, result.Slice(12, 4));
+                        LittleEndian.Copy(T4, result.Slice(16, 4));
+                        LittleEndian.Copy(T5, result.Slice(20, 4));
+                        break;
+                    }
+                case HavalHashSize.HashSize224:
+                    {
+                        LittleEndian.Copy(T0, result.Slice(0, 4));
+                        LittleEndian.Copy(T1, result.Slice(4, 4));
+                        LittleEndian.Copy(T2, result.Slice(8, 4));
+                        LittleEndian.Copy(T3, result.Slice(12, 4));
+                        LittleEndian.Copy(T4, result.Slice(16, 4));
+                        LittleEndian.Copy(T5, result.Slice(20, 4));
+                        LittleEndian.Copy(T6, result.Slice(24, 4));
+                        break;
+                    }
+                case HavalHashSize.HashSize256:
+                    {
+                        LittleEndian.Copy(T0, result.Slice(0, 4));
+                        LittleEndian.Copy(T1, result.Slice(4, 4));
+                        LittleEndian.Copy(T2, result.Slice(8, 4));
+                        LittleEndian.Copy(T3, result.Slice(12, 4));
+                        LittleEndian.Copy(T4, result.Slice(16, 4));
+                        LittleEndian.Copy(T5, result.Slice(20, 4));
+                        LittleEndian.Copy(T6, result.Slice(24, 4));
+                        LittleEndian.Copy(T7, result.Slice(28, 4));
+                        break;
+                    }
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(havalHashSize));
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void TailorResult128()
         {
             uint temp;
 
@@ -807,17 +864,10 @@ public abstract class HavalBase : BlockHashAlgorithm
 
             temp = (T7 & 0xff000000) | (T6 & 0x00ff0000) | (T5 & 0x0000ff00) | (T4 & 0x000000ff);
             T3 += temp;
-
-            byte[] result = new byte[16];
-            LittleEndian.Copy(T0, result.AsSpan(0, 4));
-            LittleEndian.Copy(T1, result.AsSpan(4, 4));
-            LittleEndian.Copy(T2, result.AsSpan(8, 4));
-            LittleEndian.Copy(T3, result.AsSpan(12, 4));
-            return result;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private byte[] TailorResult160()
+        private void TailorResult160()
         {
             uint temp;
 
@@ -835,18 +885,10 @@ public abstract class HavalBase : BlockHashAlgorithm
 
             temp = (T7 & (0x0000007fU << 25)) | (T6 & (0x0000003fU << 19)) | (T5 & (0x0000007fU << 12));
             T4 += temp >> 12;
-
-            byte[] result = new byte[20];
-            LittleEndian.Copy(T0, result.AsSpan(0, 4));
-            LittleEndian.Copy(T1, result.AsSpan(4, 4));
-            LittleEndian.Copy(T2, result.AsSpan(8, 4));
-            LittleEndian.Copy(T3, result.AsSpan(12, 4));
-            LittleEndian.Copy(T4, result.AsSpan(16, 4));
-            return result;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private byte[] TailorResult192()
+        private void TailorResult192()
         {
             uint temp;
 
@@ -867,19 +909,10 @@ public abstract class HavalBase : BlockHashAlgorithm
 
             temp = (T7 & (0x0000003fU << 26)) | (T6 & (0x0000001fU << 21));
             T5 += temp >> 21;
-
-            byte[] result = new byte[24];
-            LittleEndian.Copy(T0, result.AsSpan(0, 4));
-            LittleEndian.Copy(T1, result.AsSpan(4, 4));
-            LittleEndian.Copy(T2, result.AsSpan(8, 4));
-            LittleEndian.Copy(T3, result.AsSpan(12, 4));
-            LittleEndian.Copy(T4, result.AsSpan(16, 4));
-            LittleEndian.Copy(T5, result.AsSpan(20, 4));
-            return result;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private byte[] TailorResult224()
+        private void TailorResult224()
         {
             T0 += (T7 >> 27) & 0x1f;
             T1 += (T7 >> 22) & 0x1f;
@@ -888,16 +921,6 @@ public abstract class HavalBase : BlockHashAlgorithm
             T4 += (T7 >> 09) & 0x0f;
             T5 += (T7 >> 04) & 0x1f;
             T6 += (T7 >> 00) & 0x0f;
-
-            byte[] result = new byte[28];
-            LittleEndian.Copy(T0, result.AsSpan(0, 4));
-            LittleEndian.Copy(T1, result.AsSpan(4, 4));
-            LittleEndian.Copy(T2, result.AsSpan(8, 4));
-            LittleEndian.Copy(T3, result.AsSpan(12, 4));
-            LittleEndian.Copy(T4, result.AsSpan(16, 4));
-            LittleEndian.Copy(T5, result.AsSpan(20, 4));
-            LittleEndian.Copy(T6, result.AsSpan(24, 4));
-            return result;
         }
     }
 }

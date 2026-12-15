@@ -10,9 +10,8 @@ public sealed class Sha3_224 : BlockHashAlgorithm
 {
     private readonly ulong[] state = new ulong[25];
 
-    public Sha3_224() : base(144, PaddingType.Custom)
+    public Sha3_224() : base(144, 28, PaddingType.Custom)
     {
-        HashSizeValue = 224;
     }
 
     public override void Initialize()
@@ -21,7 +20,7 @@ public sealed class Sha3_224 : BlockHashAlgorithm
         state.AsSpan().Clear();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         for (int ii = 0; ii < BlockSize / 8; ii += 1)
         {
@@ -31,14 +30,15 @@ public sealed class Sha3_224 : BlockHashAlgorithm
         Keccak.Permute(state);
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void WriteDigest(Span<byte> destination)
     {
-        return LittleEndian.ToByteArray(state.AsSpan(0, 4)).AsSpan(0, 28).ToArray();
+        LittleEndian.Copy(state.AsSpan(0, 3), destination);
+        LittleEndian.Copy((uint)(state[3] & 0x00000000FFFFFFFF), destination.Slice(24, 4));
     }
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        var padding = new byte[BlockSize];
+        var padding = new byte[(lastBlock.Length < BlockSize ? 1 : 2) * BlockSize];
         lastBlock.CopyTo(padding);
 
         padding[lastBlock.Length] = 0x06;    // 0000 0110

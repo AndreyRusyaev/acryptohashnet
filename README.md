@@ -20,7 +20,8 @@ A pure managed C# implementation of cryptographic hash functions for .Net Standa
 * RIPEMD family: RIPEMD128, RIPEMD160,
 * Haval family: Haval128, Haval160, Haval192, Haval224, Haval256,
 * Snefru, Snefru256,
-* Tiger and Tiger2 (192 bits output)
+* Tiger and Tiger2 (192 bits output),
+* BLAKE family: Blake2b, Blake2s
 
 # Usage examples
 
@@ -231,6 +232,11 @@ Designed and specified by [Ralph C. Merkle](https://en.wikipedia.org/wiki/Ralph_
 [Tiger: A Fast New Hash Function](https://www.cs.technion.ac.il/~biham/Reports/Tiger/) [[ps]](docs/tiger.ps) [[pdf]](docs/tiger.pdf)
 
 Designed and specified by [Ross Anderson](https://en.wikipedia.org/wiki/Ross_J._Anderson) and [Eli Biham](https://en.wikipedia.org/wiki/Eli_Biham).
+
+## BLAKE2
+[BLAKE2 — fast secure hashing](https://www.blake2.net/) [[pdf]](docs/blake2.pdf)
+
+Designed by [Jean-Philippe Aumasson](https://www.aumasson.jp/), [Samuel Neves](https://github.com/sneves), [Zooko Wilcox-O'Hearn](https://en.wikipedia.org/wiki/Zooko_Wilcox-O%27Hearn), and Christian Winnerlein.
 
 # History
 Originally project was developed between 2006-2009 as an open source project and was hosted on SourceForge: https://sourceforge.net/projects/acryptohashnet/.

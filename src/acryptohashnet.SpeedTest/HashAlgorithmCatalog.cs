@@ -108,6 +108,10 @@ internal sealed class HashAlgorithmCatalog : IDisposable
         yield return new HashAlgorithmInfo("Tiger", new Tiger());
         yield return new HashAlgorithmInfo("Tiger2", new Tiger2());
 
+        // Blake family
+        yield return new HashAlgorithmInfo("Blake2s", new Blake2s());
+        yield return new HashAlgorithmInfo("Blake2b", new Blake2b());
+
         // BCL implementations
         yield return new HashAlgorithmInfo("bcl.MD5", System.Security.Cryptography.MD5.Create());
         yield return new HashAlgorithmInfo("bcl.SHA1", System.Security.Cryptography.SHA1.Create());

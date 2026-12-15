@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace acryptohashnet;
 
@@ -98,9 +99,8 @@ public sealed class MD2 : BlockHashAlgorithm
 
     private readonly int[] buffer = new int[48];
 
-    public MD2() : base(16)
+    public MD2() : base(16, 16)
     {
-        HashSizeValue = 128;
     }
 
     public override void Initialize()
@@ -110,14 +110,16 @@ public sealed class MD2 : BlockHashAlgorithm
         checkSum.AsSpan().Clear();
     }
 
-    protected override void ProcessBlock(ReadOnlySpan<byte> block)
+    protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
     {
         ProcessBlockInternal(block);
         UpdateCheckSum(block);
     }
 
-    protected override byte[] ProcessFinalBlock()
+    protected override void ProcessFinalBlock(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
+        base.ProcessFinalBlock(lastBlock, messageLength);
+
         var finalBlock = new byte[BlockSize];
         for (int ii = 0; ii < checkSum.Length; ii++)
         {
@@ -125,18 +127,23 @@ public sealed class MD2 : BlockHashAlgorithm
         }
 
         ProcessBlockInternal(finalBlock);
+    }
 
-        return state.ToByteArray();
+    protected override void WriteDigest(Span<byte> destination)
+    {
+        state.CopyTo(destination);
     }
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
     {
-        var padding = new byte[BlockSize];
+        // Padding is performed as follows: N-<padding-byte>, where padding-byte: (16 - messageLength % 16)
+        // Always performed, even if lastBlock has BlockSize.
+        var padding = new byte[(lastBlock.Length < BlockSize ? 1 : 2) * BlockSize];
 
         lastBlock.CopyTo(padding);
 
         byte paddingByte = (byte)(16 - (messageLength & 0xf));
-        for (int ii = lastBlock.Length; ii < BlockSize; ii++)
+        for (int ii = lastBlock.Length; ii < padding.Length; ii += 1)
         {
             padding[ii] = paddingByte;
         }
@@ -204,13 +211,10 @@ public sealed class MD2 : BlockHashAlgorithm
             state.AsSpan().Clear();
         }
 
-        public byte[] ToByteArray()
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void CopyTo(Span<byte> result)
         {
-            byte[] result = new byte[16];
-
-            Buffer.BlockCopy(state, 0, result, 0, result.Length);
-
-            return result;
+            state.CopyTo(result);
         }
     }
 }
