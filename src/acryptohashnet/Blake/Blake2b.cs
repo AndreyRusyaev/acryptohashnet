@@ -1,5 +1,7 @@
 using System;
+using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace acryptohashnet;
 
@@ -28,36 +30,17 @@ public sealed class Blake2b : BlockHashAlgorithm
         0x5BE0CD19137E2179UL
     ];
 
-    private static readonly byte[] Sigma = [
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-        14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3,
-        11, 8, 12, 0, 5, 2, 15, 13, 10, 14, 3, 6, 7, 1, 9, 4,
-        7, 9, 3, 1, 13, 12, 11, 14, 2, 6, 5, 10, 4, 0, 15, 8,
-        9, 0, 5, 7, 2, 4, 10, 15, 14, 1, 11, 12, 6, 8, 3, 13,
-        2, 12, 6, 10, 0, 11, 8, 3, 4, 13, 7, 5, 15, 14, 1, 9,
-        12, 5, 1, 15, 14, 13, 4, 10, 0, 7, 6, 3, 9, 2, 8, 11,
-        13, 11, 7, 14, 12, 1, 3, 9, 5, 0, 15, 4, 8, 6, 2, 10,
-        6, 15, 14, 9, 11, 3, 0, 8, 12, 2, 13, 7, 1, 4, 10, 5,
-        10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0
-    ];
-
-    // working vector v
-    private readonly ulong[] state = new ulong[8];
-
-    private readonly ulong[] buffer = new ulong[16];
+    private readonly HashState state = new(IV);
 
     public Blake2b() : base(Blake2bBlockSize, 64)
     {
-        Initialize();
     }
 
     public override void Initialize()
     {
         base.Initialize();
 
-        Array.Copy(IV, state, IV.Length);
-
-        state[0] ^= 0x01010000UL ^ 64UL;
+        state.Initialize(IV);
     }
 
     protected override void ProcessBlock(ReadOnlySpan<byte> block, BigInteger messageOffset)
@@ -72,7 +55,7 @@ public sealed class Blake2b : BlockHashAlgorithm
 
     protected override void WriteDigest(Span<byte> destination)
     {
-        LittleEndian.Copy(state, destination);
+        state.CopyTo(destination);
     }
 
     protected override byte[] GeneratePaddingBlocks(ReadOnlySpan<byte> lastBlock, BigInteger messageLength)
@@ -87,45 +70,217 @@ public sealed class Blake2b : BlockHashAlgorithm
 
     private void Compress(ReadOnlySpan<byte> block, BigInteger messageOffset, bool isFinal)
     {
-        LittleEndian.Copy(block, buffer.AsSpan());
+        ulong m0 = BinaryPrimitives.ReadUInt64LittleEndian(block);
+        ulong m1 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(8));
+        ulong m2 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(16));
+        ulong m3 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(24));
+        ulong m4 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(32));
+        ulong m5 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(40));
+        ulong m6 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(48));
+        ulong m7 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(56));
+        ulong m8 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(64));
+        ulong m9 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(72));
+        ulong m10 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(80));
+        ulong m11 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(88));
+        ulong m12 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(96));
+        ulong m13 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(104));
+        ulong m14 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(112));
+        ulong m15 = BinaryPrimitives.ReadUInt64LittleEndian(block.Slice(120));
 
-        Span<ulong> v = stackalloc ulong[16];
+        // Working vector: state || IV.
+        ulong v0 = state.A;
+        ulong v1 = state.B;
+        ulong v2 = state.C;
+        ulong v3 = state.D;
+        ulong v4 = state.E;
+        ulong v5 = state.F;
+        ulong v6 = state.G;
+        ulong v7 = state.H;
+        ulong v8 = IV[0];
+        ulong v9 = IV[1];
+        ulong v10 = IV[2];
+        ulong v11 = IV[3];
+        ulong v12 = IV[4];
+        ulong v13 = IV[5];
+        ulong v14 = IV[6];
+        ulong v15 = IV[7];
 
-        state.CopyTo(v);
-        IV.CopyTo(v.Slice(8));
-
-        v[12] ^= (ulong)messageOffset;
         if (messageOffset > ulong.MaxValue)
         {
-            v[13] ^= (ulong)(messageOffset >> 64);
+            v12 ^= (ulong)(messageOffset & ulong.MaxValue);
+            v13 ^= (ulong)((messageOffset >> 64) & ulong.MaxValue);
+        }
+        else
+        {
+            v12 ^= (ulong)messageOffset;
         }
 
         if (isFinal)
         {
-            v[14] ^= ulong.MaxValue;
+            v14 ^= ulong.MaxValue;
         }
 
-        // Cryptographic mixing
-        for (int round = 0; round < 12; round += 1)
-        {
-            // Message word selection permutation for this round.
-            var row = (round % 10) << 4;
+        // Cryptographic mixing.
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m0, m1);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m2, m3);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m4, m5);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m6, m7);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m8, m9);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m10, m11);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m12, m13);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m14, m15);
 
-            BlakeFunctions.G_64(ref v[0], ref v[4], ref v[8], ref v[12], buffer[Sigma[row + 0]], buffer[Sigma[row + 1]]);
-            BlakeFunctions.G_64(ref v[1], ref v[5], ref v[9], ref v[13], buffer[Sigma[row + 2]], buffer[Sigma[row + 3]]);
-            BlakeFunctions.G_64(ref v[2], ref v[6], ref v[10], ref v[14], buffer[Sigma[row + 4]], buffer[Sigma[row + 5]]);
-            BlakeFunctions.G_64(ref v[3], ref v[7], ref v[11], ref v[15], buffer[Sigma[row + 6]], buffer[Sigma[row + 7]]);
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m14, m10);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m4, m8);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m9, m15);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m13, m6);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m1, m12);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m0, m2);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m11, m7);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m5, m3);
 
-            BlakeFunctions.G_64(ref v[0], ref v[5], ref v[10], ref v[15], buffer[Sigma[row + 8]], buffer[Sigma[row + 9]]);
-            BlakeFunctions.G_64(ref v[1], ref v[6], ref v[11], ref v[12], buffer[Sigma[row + 10]], buffer[Sigma[row + 11]]);
-            BlakeFunctions.G_64(ref v[2], ref v[7], ref v[8], ref v[13], buffer[Sigma[row + 12]], buffer[Sigma[row + 13]]);
-            BlakeFunctions.G_64(ref v[3], ref v[4], ref v[9], ref v[14], buffer[Sigma[row + 14]], buffer[Sigma[row + 15]]);
-        }
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m11, m8);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m12, m0);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m5, m2);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m15, m13);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m10, m14);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m3, m6);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m7, m1);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m9, m4);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m7, m9);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m3, m1);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m13, m12);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m11, m14);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m2, m6);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m5, m10);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m4, m0);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m15, m8);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m9, m0);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m5, m7);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m2, m4);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m10, m15);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m14, m1);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m11, m12);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m6, m8);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m3, m13);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m2, m12);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m6, m10);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m0, m11);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m8, m3);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m4, m13);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m7, m5);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m15, m14);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m1, m9);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m12, m5);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m1, m15);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m14, m13);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m4, m10);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m0, m7);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m6, m3);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m9, m2);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m8, m11);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m13, m11);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m7, m14);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m12, m1);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m3, m9);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m5, m0);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m15, m4);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m8, m6);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m2, m10);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m6, m15);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m14, m9);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m11, m3);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m0, m8);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m12, m2);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m13, m7);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m1, m4);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m10, m5);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m10, m2);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m8, m4);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m7, m6);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m1, m5);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m15, m11);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m9, m14);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m3, m12);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m13, m0);
+
+        // Rounds 10 and 11 reuse the sigma rows of rounds 0 and 1.
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m0, m1);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m2, m3);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m4, m5);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m6, m7);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m8, m9);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m10, m11);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m12, m13);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m14, m15);
+
+        BlakeFunctions.G_64(ref v0, ref v4, ref v8, ref v12, m14, m10);
+        BlakeFunctions.G_64(ref v1, ref v5, ref v9, ref v13, m4, m8);
+        BlakeFunctions.G_64(ref v2, ref v6, ref v10, ref v14, m9, m15);
+        BlakeFunctions.G_64(ref v3, ref v7, ref v11, ref v15, m13, m6);
+        BlakeFunctions.G_64(ref v0, ref v5, ref v10, ref v15, m1, m12);
+        BlakeFunctions.G_64(ref v1, ref v6, ref v11, ref v12, m0, m2);
+        BlakeFunctions.G_64(ref v2, ref v7, ref v8, ref v13, m11, m7);
+        BlakeFunctions.G_64(ref v3, ref v4, ref v9, ref v14, m5, m3);
 
         // XOR the two halves.
-        for (int index = 0; index < v.Length / 2; index += 1)
+        state.A ^= v0 ^ v8;
+        state.B ^= v1 ^ v9;
+        state.C ^= v2 ^ v10;
+        state.D ^= v3 ^ v11;
+        state.E ^= v4 ^ v12;
+        state.F ^= v5 ^ v13;
+        state.G ^= v6 ^ v14;
+        state.H ^= v7 ^ v15;
+    }
+
+    private sealed class HashState
+    {
+        public ulong A;
+        public ulong B;
+        public ulong C;
+        public ulong D;
+        public ulong E;
+        public ulong F;
+        public ulong G;
+        public ulong H;
+
+        public HashState(ReadOnlySpan<ulong> iv)
         {
-            state[index] ^= v[index] ^ v[index + 8];
+            Initialize(iv);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Initialize(ReadOnlySpan<ulong> iv)
+        {
+            A = iv[0] ^ 0x01010000UL ^ 64UL;
+            B = iv[1];
+            C = iv[2];
+            D = iv[3];
+            E = iv[4];
+            F = iv[5];
+            G = iv[6];
+            H = iv[7];
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void CopyTo(Span<byte> result)
+        {
+            BinaryPrimitives.WriteUInt64LittleEndian(result, A);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(8), B);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(16), C);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(24), D);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(32), E);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(40), F);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(48), G);
+            BinaryPrimitives.WriteUInt64LittleEndian(result.Slice(56), H);
         }
     }
 }
